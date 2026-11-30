@@ -58,9 +58,12 @@ test("le planificateur prépare Google Maps pour les quatre modes et Waze pour l
   assert.ok(app.includes("https://www.google.com/maps/dir/?"));
   assert.ok(app.includes("https://waze.com/ul?ll="));
   assert.ok(app.includes("const to=await geocode(destination)"));
-  assert.ok(app.includes('dir_action:"navigate"'));
+  assert.ok(app.includes('travelmode:mode==="driving"?"driving":mode==="walking"?"walking":"bicycling"'));
   assert.ok(app.includes('if(n==="route-planner")'));
   assert.ok(app.includes('if(fid==="route-planner-form")'));
+  assert.ok(app.includes('$(".jalap-map-pin.is-selected").forEach'));
+  assert.ok(app.includes('$(".is-map-selected").forEach'));
+  assert.ok(app.includes('$(".activity-row").find'));
 });
 
 test("le cache du site est renouvelé pour charger la nouvelle interface mobile", () => {
