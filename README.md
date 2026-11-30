@@ -34,32 +34,33 @@ Les boutons **Se connecter** et **Créer un compte** sont dans l’en-tête. À 
 
 Une fois connecté, le compte apparaît dans l’en-tête. Les voyages sont synchronisés dans la table privée `pepper_state`, protégée par les règles RLS du schéma SQL. Les modifications sont d’abord enregistrées localement, puis synchronisées automatiquement avec le compte ; le bouton « Synchroniser maintenant » permet également de lancer une synchronisation manuelle.
 
-## JALAP — Gemini 3.8 Flash, recherche web et carnet connecté
+## JALAP — Claude Sonnet 5.5, recherche web et carnet connecté
 
-JALAP utilise **Google Gemini 3.8 Flash** (`gemini-3.8-flash`) via l'API Interactions de Google. Une seule clé Gemini fait fonctionner les modes Conseil et Modification.
+JALAP utilise **Claude Sonnet 5.5** (`claude-sonnet-5-5`) via l'API Messages d'Anthropic. Une clé API Anthropic fait fonctionner les modes Conseil, Modification et Développement.
 
 - **Conseil :** JALAP répond aux questions et suggère des idées sans modifier le carnet.
-- **Modification :** JALAP peut rechercher sur le Web les informations utiles d'un lieu (nom officiel, adresse, catégorie, description, durée indicative et points d'intérêt). Il privilégie les sites officiels et affiche les sources trouvées sous sa réponse. Les ajouts et modifications explicites sont appliqués directement au voyage actif, sans étape de validation supplémentaire. Les suppressions restent possibles uniquement lorsque tu les demandes clairement.
+- **Modification :** JALAP peut rechercher sur le Web les informations utiles d'un lieu (nom officiel, adresse, catégorie, description, durée indicative et points d'intérêt). Il privilégie les sites officiels, affiche les sources trouvées et applique directement les ajouts ou modifications explicites au voyage actif. Les suppressions restent possibles uniquement lorsque tu les demandes clairement.
 - **Synchronisation :** les modifications sont enregistrées immédiatement sur l'appareil. Si tu es connecté à ton compte PEPPER, elles sont ensuite synchronisées dans ta ligne privée Supabase.
-- **Développement :** le mode Dev reste distinct du carnet et crée des commits sur le dépôt public uniquement après validation. Il n'est disponible que dans les navigateurs où un jeton GitHub avait déjà été enregistré ; le panneau GitHub des réglages n'est plus utilisé.
+- **Développement :** le mode Dev reste distinct du carnet et crée des commits sur le dépôt public uniquement après validation.
 
-### Configurer Gemini
+### Configurer Claude
 
-1. Ouvre [Google AI Studio – API Keys](https://aistudio.google.com/api-keys).
-2. Crée une clé API pour PEPPER.
-3. Dans PEPPER → Réglages → IA, colle-la dans **Clé API Google Gemini** puis utilise **Tester et enregistrer**.
+1. Crée un compte sur [Claude Console](https://platform.claude.com/) puis ouvre la page [API Keys](https://platform.claude.com/settings/keys).
+2. Crée une clé API dédiée à PEPPER. Ajoute des crédits ou un moyen de paiement dans Claude Console : l'API est facturée séparément de l'abonnement Claude.
+3. Dans PEPPER → **Réglages → IA**, colle ta clé (elle commence généralement par `sk-ant-`) dans **Clé API Anthropic**.
+4. Utilise **Tester et enregistrer**. Le test vérifie la connexion avant d'enregistrer la clé dans ce navigateur.
 
-La clé est conservée dans le stockage local du navigateur et transmise directement à Google via l'en-tête `x-goog-api-key`. Elle n'est jamais écrite dans le dépôt. Utilise une clé dédiée, surveille ses quotas et ne colle jamais de mots de passe, coordonnées bancaires, QR codes ou références de réservation dans JALAP.
+La clé est conservée dans le stockage local du navigateur et transmise directement à Anthropic via l'API Messages. Elle n'est jamais écrite dans le dépôt. Comme l'appel part du navigateur, la clé est accessible dans les outils de développement du navigateur : utilise une clé dédiée, n'utilise pas un appareil partagé et supprime la clé lorsque tu n'en as plus besoin. Pour un usage multi-utilisateur ou une organisation qui interdit les appels depuis un navigateur, il faudra passer par un serveur sécurisé qui conserve la clé côté serveur.
 
 ### Recherche web
 
-Le mode Modification active l'outil **Google Search** de l'API Interactions. Les résultats renvoient des annotations de source qui sont affichées sous la réponse. Les informations pratiques susceptibles de changer (horaires, tarifs, disponibilités ou conditions de réservation) ne sont pas inventées si elles ne sont pas confirmées par une source consultée. La disponibilité de la recherche dépend du quota et des autorisations de la clé Gemini.
+Le mode Modification active l'outil **Web Search** d'Anthropic. Il renvoie des sources citées qui sont affichées sous la réponse. Le service Web Search est facturé en plus des tokens : **10 USD pour 1 000 recherches**, selon le tarif de l'API Anthropic. Les informations pratiques susceptibles de changer (horaires, tarifs, disponibilités ou conditions de réservation) ne sont pas inventées si elles ne sont pas confirmées par une source consultée.
 
 ## Confidentialité et sauvegardes
 
 Les voyages sont conservés dans le navigateur (IndexedDB) et, lorsque tu es connecté, synchronisés dans la table privée `pepper_state` de ton projet Supabase. Les règles RLS du schéma SQL limitent chaque utilisateur à sa propre ligne. L'ancienne synchronisation du carnet vers le fichier public `data/trips.json` sur GitHub est désactivée ; le dépôt public ne doit contenir aucune donnée personnelle.
 
-Les mots de passe sont gérés par Supabase Auth et ne sont pas enregistrés par PEPPER. La clé Gemini reste locale au navigateur. Les exports JSON peuvent contenir des informations personnelles : conserve-les dans un espace privé.
+Les mots de passe sont gérés par Supabase Auth et ne sont pas enregistrés par PEPPER. La clé Anthropic reste locale au navigateur. Les exports JSON peuvent contenir des informations personnelles : conserve-les dans un espace privé.
 
 ## Présentation de PEPPER
 
