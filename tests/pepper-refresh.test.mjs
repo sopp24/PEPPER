@@ -32,7 +32,10 @@ test("JALAP utilise l’API Anthropic et une clé saisie dans PEPPER", () => {
 });
 
 test("l’actualisation météo ne tourne qu’après un clic et enrichit les prévisions", () => {
-  assert.match(app, /if\(n==="refresh-weather"\)\{animateWeatherRefresh\(\)/);
+  assert.match(app, /if\(n==="refresh-weather"\)\{animateWeatherRefresh\(el\)/);
+  assert.match(app, /weatherRefreshTarget=button\?\.classList\.contains\("hub-refresh"\)\?"hub":"panel"/);
+  assert.match(app, /weatherRefreshTarget==="panel"/);
+  assert.match(app, /weatherRefreshTarget==="hub"/);
   assert.match(app, /hub-weather-stamp/);
   assert.match(app, /weather-metrics/);
   assert.match(app, /weather-hourly/);
