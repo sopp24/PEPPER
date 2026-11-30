@@ -1109,3 +1109,14 @@ input,select,textarea{font-size:16px}
  .topbar-auth .auth-login{max-width:76px}
  .topbar-auth .auth-signup{max-width:98px}
 }
+
+
+/* Météo — l’icône tourne uniquement pendant une actualisation déclenchée */
+.hub-refresh{transition:none!important}
+.hub-refresh:hover{transform:none!important}
+.hub-refresh.is-spinning,
+.weather-refresh.is-spinning,
+[data-action="refresh-weather"].is-spinning{animation:pepper-weather-refresh-spin .85s cubic-bezier(.35,.15,.25,1) both}
+@keyframes pepper-weather-refresh-spin{to{transform:rotate(360deg)}}
+.hub-weather-stamp{display:block!important;margin-top:4px;color:#a8a4a4;font-size:9px;line-height:1.4}
+@media(min-width:1100px) and (max-height:820px){.hub-weather-stamp{display:block!important}}
