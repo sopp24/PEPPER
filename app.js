@@ -1085,7 +1085,7 @@ function renderWeather(){
  const timeLabel=input=>{if(!input)return"—";return String(input).slice(11,16)||"—"};
  let firstIndex=0;
  if(trip?.startDate&&Array.isArray(d.time)){const matching=d.time.indexOf(trip.startDate);if(matching>=0)firstIndex=matching}
- const currentDate=String(c.time||"");
+ const currentDate=String(c.time||""),weatherToday=currentDate.slice(0,10)||today();
  let hourStart=Array.isArray(h.time)?h.time.findIndex(slot=>slot>=currentDate.slice(0,13)):-1;
  if(hourStart<0)hourStart=0;
  const hourlyHtml=(Array.isArray(h.time)?h.time.slice(hourStart,hourStart+8):[]).map((slot,i)=>{
@@ -1094,7 +1094,7 @@ function renderWeather(){
  }).join("");
  const daysHtml=(Array.isArray(d.time)?d.time.slice(firstIndex,firstIndex+10):[]).map((date,i)=>{
   const k=firstIndex+i;
-  const label=date===today()?"Aujourd’hui":new Intl.DateTimeFormat(LOCALE(),{weekday:"short",day:"numeric"}).format(new Date(date+"T12:00:00"));
+  const label=date===weatherToday?"Aujourd’hui":new Intl.DateTimeFormat(LOCALE(),{weekday:"short",day:"numeric"}).format(new Date(date+"T12:00:00"));
   return '<div class="weather-day"><strong>'+esc(label)+'</strong><b>'+weatherIcon(d.weather_code?.[k])+'</b><span>'+value(d.temperature_2m_min?.[k],"°")+' / '+value(d.temperature_2m_max?.[k],"°")+'</span><small>💧 '+value(d.precipitation_probability_max?.[k],"%")+' · '+value(d.precipitation_sum?.[k]," mm")+'</small><small>Vent '+value(d.wind_speed_10m_max?.[k]," km/h")+' · UV '+value(d.uv_index_max?.[k])+'</small></div>';
  }).join("");
  const sunrise=d.sunrise?.[firstIndex],sunset=d.sunset?.[firstIndex];
@@ -1514,7 +1514,7 @@ async function callClaudeStructured(system,prompt,schema,maxTokens=2200,keyOverr
   headers:{
    "content-type":"application/json",
    "x-api-key":key,
-   "anthropic-version":"2026-10-21",
+   "anthropic-version":"2023-06-01",
    "anthropic-dangerous-direct-browser-access":"true"
   },
   body:JSON.stringify({
@@ -2291,7 +2291,7 @@ function renderHub(t){
  let weather;
  if(weatherData&&weatherData.data){
   const c=weatherData.data.current,d=weatherData.data.daily;let first=0;if(t.startDate){const m=d.time.indexOf(t.startDate);if(m>=0)first=m}
-  const stamp=weatherData.fetchedAt?new Intl.DateTimeFormat(LOCALE(),{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(weatherData.fetchedAt)):"—";
+  const stamp=weatherData.fetchedAt?new Intl.DateTimeFormat(LOCALE(),{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(weatherData.fetchedAt)):"—";
   const days=d.time.slice(first,first+5).map((date,i)=>{const k=first+i,label=date===today()?"Auj.":new Intl.DateTimeFormat(LOCALE(),{weekday:"short",day:"numeric"}).format(new Date(date+"T12:00:00"));return '<div><span>'+esc(label)+'</span><b>'+weatherIcon(d.weather_code[k])+'</b><span>'+Math.round(d.temperature_2m_min[k])+'° / '+Math.round(d.temperature_2m_max[k])+'°</span></div>'}).join("");
   weather=hubCard("weather","","💡 Météo à destination",'<button type="button" class="hub-refresh'+(Date.now()<weatherRefreshAnimationUntil?" is-spinning":"")+'" data-action="refresh-weather" aria-label="Actualiser la météo">↻</button>','<div class="hub-weather-now"><strong class="hub-temp">'+Math.round(c.temperature_2m)+'°</strong><div><b>'+weatherIcon(c.weather_code)+' '+esc(weatherText(c.weather_code))+'</b><small>Ressenti '+Math.round(c.apparent_temperature)+'° <i>•</i> Vent '+Math.round(c.wind_speed_10m)+' km/h</small><small>Humidité '+c.relative_humidity_2m+' %</small></div></div><small class="hub-weather-stamp">'+(weatherData.stale?"Dernière mise à jour connue : ":"Actualisée le ")+esc(stamp)+'</small><div class="hub-days">'+days+'</div>',"trip-weather");
  }else weather=hubCard("weather","","💡 Météo à destination","⛅",'<p class="hub-empty">'+esc(weatherError||"Recherche de la météo…")+'</p>',"trip-weather");
