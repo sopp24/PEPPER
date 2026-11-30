@@ -1083,6 +1083,26 @@ function renderWeather(){
 }
 function openModal(title,subtitle,body){modalRoot.innerHTML='<div class="modal-overlay" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="modal-head"><div><h2>'+esc(title)+'</h2><p>'+esc(subtitle||"")+'</p></div><button class="modal-close" type="button" data-action="close-modal">×</button></div>'+body+'</section></div>';const first=$("input,textarea,select,button",modalRoot);if(first)first.focus({preventScroll:true})}
 function closeModal(){modalRoot.innerHTML=""}
+function routePlannerForm(){
+ const trip=activeTrip(),destination=trip?.destination||"";
+ const body='<form id="route-planner-form"><div class="field full"><label for="route-origin">DÉPART</label><input id="route-origin" name="origin" placeholder="Adresse, lieu ou ville" autocomplete="street-address"><label class="route-current-label"><input type="checkbox" name="useCurrentLocation" value="yes"> Utiliser ma position actuelle</label></div><div class="field full"><label for="route-destination">ARRIVÉE</label><input id="route-destination" name="destination" required placeholder="Adresse ou lieu d’arrivée" value="'+esc(destination)+'" autocomplete="street-address"></div><div class="field full"><label for="route-mode">MODE DE TRANSPORT</label><select id="route-mode" name="mode"><option value="driving">🚗 Voiture</option><option value="walking">🚶 À pied</option><option value="transit">🚇 Transports en commun</option><option value="bicycling">🚲 Vélo</option></select></div><div class="route-results" id="route-results" hidden></div><div class="modal-actions"><button class="secondary-button" type="button" data-action="close-modal">Fermer</button><button class="primary-button" type="submit">Préparer l’itinéraire</button></div></form>';
+ openModal("Créer un itinéraire","Choisis ton point de départ, ton arrivée et ton mode de déplacement.",body);
+}
+async function prepareRouteLinks(form){
+ const data=new FormData(form),destination=String(data.get("destination")||"").trim(),mode=String(data.get("mode")||"driving");
+ if(!destination){toast("Renseigne une arrivée pour préparer l’itinéraire.","error");return}
+ let origin=String(data.get("origin")||"").trim();
+ if(data.get("useCurrentLocation")==="yes"){
+  if(!navigator.geolocation){toast("La géolocalisation n’est pas disponible sur cet appareil.","error");return}
+  try{const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:12000,maximumAge:60000}));origin=position.coords.latitude+","+position.coords.longitude}
+  catch(error){toast("Position inaccessible. Autorise la localisation ou saisis ton départ manuellement.","error");return}
+ }
+ if(!origin){toast("Indique un départ ou sélectionne ta position actuelle.","error");return}
+ const params=new URLSearchParams({api:"1",origin,destination,travelmode:mode}),google="https://www.google.com/maps/dir/?"+params.toString(),waze="https://waze.com/ul?ll="+encodeURIComponent(destination)+"&navigate=yes&q="+encodeURIComponent(destination);
+ const results=$("#route-results");if(!results)return;
+ results.hidden=false;
+ results.innerHTML='<p class="route-ready">Ton itinéraire est prêt. Google Maps ouvrira le mode '+({driving:"voiture",walking:"piéton",transit:"transports en commun",bicycling:"vélo"}[mode]||"voiture")+'.</p><div class="route-app-links"><a class="route-app-link" href="'+esc(google)+'" target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps ↗</a>'+(mode==="driving"?'<a class="route-app-link route-waze-link" href="'+esc(waze)+'" target="_blank" rel="noopener noreferrer">Ouvrir dans Waze ↗</a>':"")+'</div><small class="field-help">Sur téléphone, les liens peuvent ouvrir l’application installée. Sur ordinateur, ils ouvrent les versions web.</small>';
+}
 function tripForm(t){
  const x=t||{},network=suggestedLocalNetwork(x.destination),body='<form id="trip-form"><input type="hidden" name="id" value="'+esc(x.id||"")+'"><div class="form-grid"><div class="field full"><label>DESTINATION</label><input name="destination" required placeholder="Ex. : Athènes, Grèce" value="'+esc(x.destination||"")+'"></div><div class="field"><label>DATE DE DÉPART</label><input type="date" name="startDate" value="'+esc(x.startDate||today())+'"></div><div class="field"><label>DATE DE RETOUR</label><input type="date" name="endDate" value="'+esc(x.endDate||"")+'"></div><div class="field"><label>VOYAGEURS</label><input type="number" min="1" max="30" name="people" value="'+esc(x.people||1)+'"></div><div class="field full"><label>RÉSEAU DE TRANSPORT OFFICIEL SUR PLACE</label><input name="localTransitName" value="'+esc(x.localTransitName||"")+'" placeholder="Ex. : OASA, TBM, TCL…"></div><div class="field full"><label>LIEN DU SITE / DE L’APPLICATION OFFICIELLE</label><input type="url" name="localTransitUrl" value="'+esc(x.localTransitUrl||network?.url||"")+'" placeholder="https://…"></div><div class="field full"><label>LIEN INFO TRAFIC OFFICIELLE (FACULTATIF)</label><input type="url" name="localTrafficUrl" value="'+esc(x.localTrafficUrl||"")+'" placeholder="https://…"></div><div class="field full"><label>RÉFÉRENCE D’ARRÊT IDFM (OPTIONNELLE)</label><input name="localTransitRef" value="'+esc(x.localTransitRef||"")+'" placeholder="MonitoringRef SIRI, ex. STIF:StopPoint:..."><span class="field-help">Uniquement pour un arrêt référencé par Île-de-France Mobilités / PRIM. Sa disponibilité temps réel dépend du périmètre publié.</span></div><div class="field full"><label>NOTES GÉNÉRALES</label><textarea name="notes">'+esc(x.notes||"")+'</textarea></div></div><div class="modal-actions">'+(t?'<button class="danger-button" type="button" data-action="delete-trip" data-id="'+esc(t.id)+'">Supprimer ce voyage</button>':"")+'<button class="secondary-button" type="button" data-action="close-modal">Annuler</button><button class="primary-button" type="submit">Enregistrer</button></div></form>';
  openModal(t?"Modifier le voyage":"Créer un voyage","Les premières informations de ton carnet.",body);
@@ -1831,6 +1851,7 @@ function onAction(event){
  if(n==="cloud-logout"){sbClearSession();setCloudStatus("off");settingsModal("account");toast("Déconnecté. Tes voyages restent sur cet appareil.");return}
  if(n==="cloud-sync-now"){syncCloud().then(()=>toast("Synchronisation terminée."));return}
  if(n==="open-summary"){if(matchMedia("(max-width:760px)").matches)openSheet("trip-summary");else window.scrollTo({top:0,behavior:"smooth"});return}
+ if(n==="route-planner"){routePlannerForm();return}
  if(n==="phone-map"){closeSheet();toggleMapFullscreen(false);return}
  if(n==="map-zoom-in"){mapUserMoved=true;map&&map.zoomIn();return}if(n==="map-zoom-out"){mapUserMoved=true;map&&map.zoomOut();return}if(n==="map-3d"){toggle3D();return}if(n==="map-locate"){locateMe();return}
  if(n==="map-style"){let next=el.dataset.style;if(matchMedia("(max-width:760px)").matches&&el.getAttribute("aria-pressed")==="true"){const order=["dark","satellite","plan"];next=order[(order.indexOf(next)+1)%order.length]}setMapStyle(next);return}if(n==="toggle-hub"){toggleHub();return}if(n==="map-fullscreen"){toggleMapFullscreen();return}
@@ -1858,6 +1879,7 @@ document.addEventListener("input",e=>{
 document.addEventListener("submit",e=>{
  const f=e.target,fid=f.getAttribute?f.getAttribute("id"):"";
  if(fid==="settings-form"){e.preventDefault();const data=new FormData(f),key=String(data.get("geminiApiKey")||"").trim(),github=String(data.get("githubToken")||"").trim(),enabled=data.get("githubSyncEnabled")==="on";if(key)localStorage.setItem(GEMINI_API_KEY_KEY,key);else localStorage.removeItem(GEMINI_API_KEY_KEY);if(github)localStorage.setItem(GITHUB_TOKEN_KEY,github);else localStorage.removeItem(GITHUB_TOKEN_KEY);localStorage.setItem(GITHUB_SYNC_ENABLED_KEY,enabled?"true":"false");localStorage.removeItem(API_BASE_KEY);localStorage.removeItem(API_TOKEN_KEY);closeModal();if(enabled){connectGitHubSync().then(()=>toast("Connexion GitHub active : les modifications seront synchronisées automatiquement.")).catch(error=>{setGitHubSyncStatus("error",error.message);toast(error.message,"error")})}else{setGitHubSyncStatus("local");toast("Clés enregistrées localement. Synchronisation GitHub désactivée.")}}
+ if(fid==="route-planner-form"){e.preventDefault();prepareRouteLinks(f)}
  if(fid==="import-form"){e.preventDefault();importBackup(f)}
  if(fid==="trip-form"){e.preventDefault();saveTripForm(f)}
  if(fid==="stay-form"){e.preventDefault();saveStay(f)}
@@ -2108,9 +2130,9 @@ function stopEarth(){if(earthRaf){cancelAnimationFrame(earthRaf);earthRaf=0}}
 window.addEventListener("resize",()=>{earth=null});
 
 /* --- panneau « Voir plus » (monte depuis le bas) --- */
-const SHEET_META={"trip-summary":["🧭","Mon voyage"],"trip-accommodation":["🏨","Hébergement"],"trip-citytransit":["🚦","Transport"],"trip-transport":["🚆","Trajets & billets"],"assistant-panel":["🌶","JALAP · Assistant IA"],"trip-weather":["⛅","Météo à destination"],"trip-itinerary":["📍","Activités & programme"]};
+const SHEET_META={"trip-summary":["🧭","Mon voyage"],"trip-accommodation":["🏨","Hébergement"],"trip-citytransit":["🚦","Transport local"],"trip-transport":["🚆","Trajets & billets"],"assistant-panel":["🌶","JALAP · Assistant IA"],"trip-weather":["⛅","Météo à destination"],"trip-itinerary":["📍","Activités & programme"],"trip-essentials":["🎒","Les essentiels"]};
 let sheetState=null;
-function setDockCurrent(id){$$(".mobile-dock button").forEach(b=>b.classList.toggle("is-current",id?b.dataset.panel===id:b.dataset.action==="phone-map"))}
+function setDockCurrent(id){$(".mobile-dock button").forEach(b=>b.classList.toggle("is-current",!!id&&b.dataset.panel===id))}
 let hubDotsBound=false;
 function updateHubDots(){
  const box=$("#hub-dots"),strip=$("#hub-cards");if(!box||!strip)return;
