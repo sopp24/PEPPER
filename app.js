@@ -1571,8 +1571,8 @@ function selectJalapDevFiles(message){
  if(/offline|hors connexion|cache|service.?worker|pwa|installation/i.test(text))files.push("service-worker.js","manifest.webmanifest");
  if(/documentation|readme|notice|guide|documenter/i.test(text))files.push("README.md");
  if(/mascotte|logo|icone|icône|favicon|avatar|piment/i.test(text))files.push("assets/jalap.svg","assets/pepper-favicon.svg");
- if(/claude|api.?key|clé api|modèle|assistant|jalap/i.test(text))files.push("lib/gemini-api.mjs");
- if(/test|tests|régression|couverture/i.test(text))files.push("tests/gemini-api.test.mjs","tests/jalap.test.mjs","tests/jalap-dev.test.mjs");
+ if(/claude|api.?key|clé api|modèle|assistant|jalap/i.test(text))files.push("app.js");
+ if(/test|tests|régression|couverture/i.test(text))files.push("tests/jalap.test.mjs","tests/jalap-dev.test.mjs");
  return [...new Set(files)].filter(path=>JALAP_DEV_PATHS.includes(path));
 }
 function applyJalapCodeEdits(content,edits){
