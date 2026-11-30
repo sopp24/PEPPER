@@ -1132,19 +1132,24 @@ function routePlannerForm(){
 }
 async function prepareRouteLinks(form){
  const data=new FormData(form),destination=String(data.get("destination")||"").trim(),mode=String(data.get("mode")||"driving");
- if(!destination){toast("Renseigne une arrivée pour préparer l’itinéraire.","error");return}
- let origin=String(data.get("origin")||"").trim();
- if(data.get("useCurrentLocation")==="yes"){
-  if(!navigator.geolocation){toast("La géolocalisation n’est pas disponible sur cet appareil.","error");return}
-  try{const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:12000,maximumAge:60000}));origin=position.coords.latitude+","+position.coords.longitude}
-  catch(error){toast("Position inaccessible. Autorise la localisation ou saisis ton départ manuellement.","error");return}
- }
- if(!origin){toast("Indique un départ ou sélectionne ta position actuelle.","error");return}
- const params=new URLSearchParams({api:"1",origin,destination,travelmode:mode,dir_action:"navigate"}),google="https://www.google.com/maps/dir/?"+params.toString();
- let waze="";if(mode==="driving"){const point=await geocode(destination);if(point&&Number.isFinite(point.lat)&&Number.isFinite(point.lon))waze="https://waze.com/ul?ll="+encodeURIComponent(point.lat+","+point.lon)+"&navigate=yes&zoom=17";}
- const results=$("#route-results");if(!results)return;
- results.hidden=false;
- results.innerHTML='<p class="route-ready">Ton itinéraire est prêt. Google Maps ouvrira le mode '+({driving:"voiture",walking:"piéton",transit:"transports en commun",bicycling:"vélo"}[mode]||"voiture")+'.</p><div class="route-app-links"><a class="route-app-link" href="'+esc(google)+'" target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps ↗</a>'+(mode==="driving"&&waze?'<a class="route-app-link route-waze-link" href="'+esc(waze)+'" target="_blank" rel="noopener noreferrer">Ouvrir dans Waze ↗</a>':"")+'</div><small class="field-help">Sur téléphone, les liens peuvent ouvrir l’application installée. Sur ordinateur, ils ouvrent les versions web. Waze utilise la position actuelle comme départ ; Google Maps respecte le départ saisi.</small>'+(mode==="driving"&&!waze?'<p class="route-waze-note">Waze n’a pas réussi à localiser cette arrivée. Utilise Google Maps ou précise une adresse plus complète.</p>':"");
+ if(!destination){toast("Renseigne une arrivée.","error");return}
+ let origin=String(data.get("origin")||"").trim(),from=null;
+ if(data.get("useCurrentLocation")==="yes"){try{const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:12000}));from={lat:p.coords.latitude,lon:p.coords.longitude};origin=from.lat+","+from.lon}catch(e){toast("Position inaccessible. Autorise la localisation ou saisis un départ.","error");return}}
+ if(!origin){toast("Indique un départ.","error");return}
+ const out=$("#route-results");if(!out)return;out.hidden=false;out.innerHTML='<span class="loading-spinner"></span> Calcul du trajet…';
+ try{
+  const to=await geocode(destination);if(!from){const xy=origin.match(/^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/);from=xy?{lat:+xy[1],lon:+xy[2]}:await geocode(origin)}
+  if(!from||!to)throw new Error("Adresse de départ ou d’arrivée introuvable.");
+  if(mode==="transit"){const url="https://www.google.com/maps/dir/?"+new URLSearchParams({api:"1",origin,destination,travelmode:"transit"});out.innerHTML='<p class="route-ready">Les horaires et perturbations dépendent du réseau local.</p><a class="route-app-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Calculer le trajet en transports en commun ↗</a><small class="field-help">PEPPER n’affiche pas d’horaires théoriques comme du temps réel.</small>';return}
+  const profile=mode==="bicycling"?"cycling":mode==="walking"?"walking":"driving",coords=from.lon+","+from.lat+";"+to.lon+","+to.lat;
+  const response=await fetch("https://router.project-osrm.org/route/v1/"+profile+"/"+coords+"?overview=full&geometries=geojson&steps=true",{signal:AbortSignal.timeout(20000)}),json=await response.json();
+  if(!response.ok||json.code!=="Ok"||!json.routes?.length)throw new Error("Aucun itinéraire trouvé.");
+  const route=json.routes[0];mapRouteCoords=route.geometry.coordinates;
+  if(map&&map.getSource("pepper-route"))map.getSource("pepper-route").setData({type:"Feature",geometry:route.geometry,properties:{}});else if(map&&mapStyleReady)addMapOverlays();
+  if(map){const bounds=new maplibregl.LngLatBounds();mapRouteCoords.forEach(point=>bounds.extend(point));map.fitBounds(bounds,{padding:70,duration:900,maxZoom:15})}
+  const km=(route.distance/1000).toFixed(1),mins=Math.round(route.duration/60),url="https://www.google.com/maps/dir/?"+new URLSearchParams({api:"1",origin,destination,travelmode:mode==="driving"?"driving":mode==="walking"?"walking":"bicycling"});
+  out.innerHTML='<div class="route-result-summary"><strong>'+km+' km</strong><span>Environ '+mins+' min</span></div><p class="route-ready">Le parcours est tracé sur la carte PEPPER.</p><a class="route-app-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Navigation détaillée ↗</a><small class="field-help">Calcul OpenStreetMap / OSRM, durée indicative sans trafic temps réel.</small>';
+ }catch(error){out.innerHTML='<p class="route-error">'+esc(error.message||"Calcul impossible.")+'</p>'}
 }
 function tripForm(t){
  const x=t||{},network=suggestedLocalNetwork(x.destination),body='<form id="trip-form"><input type="hidden" name="id" value="'+esc(x.id||"")+'"><div class="form-grid"><div class="field full"><label>DESTINATION</label><input name="destination" required placeholder="Ex. : Athènes, Grèce" value="'+esc(x.destination||"")+'"></div><div class="field"><label>DATE DE DÉPART</label><input type="date" name="startDate" value="'+esc(x.startDate||today())+'"></div><div class="field"><label>DATE DE RETOUR</label><input type="date" name="endDate" value="'+esc(x.endDate||"")+'"></div><div class="field"><label>VOYAGEURS</label><input type="number" min="1" max="30" name="people" value="'+esc(x.people||1)+'"></div><div class="field full"><label>RÉSEAU DE TRANSPORT OFFICIEL SUR PLACE</label><input name="localTransitName" value="'+esc(x.localTransitName||"")+'" placeholder="Ex. : OASA, TBM, TCL…"></div><div class="field full"><label>LIEN DU SITE / DE L’APPLICATION OFFICIELLE</label><input type="url" name="localTransitUrl" value="'+esc(x.localTransitUrl||network?.url||"")+'" placeholder="https://…"></div><div class="field full"><label>LIEN INFO TRAFIC OFFICIELLE (FACULTATIF)</label><input type="url" name="localTrafficUrl" value="'+esc(x.localTrafficUrl||"")+'" placeholder="https://…"></div><div class="field full"><label>RÉFÉRENCE D’ARRÊT IDFM (OPTIONNELLE)</label><input name="localTransitRef" value="'+esc(x.localTransitRef||"")+'" placeholder="MonitoringRef SIRI, ex. STIF:StopPoint:..."><span class="field-help">Uniquement pour un arrêt référencé par Île-de-France Mobilités / PRIM. Sa disponibilité temps réel dépend du périmètre publié.</span></div><div class="field full"><label>NOTES GÉNÉRALES</label><textarea name="notes">'+esc(x.notes||"")+'</textarea></div></div><div class="modal-actions">'+(t?'<button class="danger-button" type="button" data-action="delete-trip" data-id="'+esc(t.id)+'">Supprimer ce voyage</button>':"")+'<button class="secondary-button" type="button" data-action="close-modal">Annuler</button><button class="primary-button" type="submit">Enregistrer</button></div></form>';
