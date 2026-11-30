@@ -869,7 +869,7 @@ function selectMapItem(type,id,label,pin){
  $(".is-map-selected").forEach(x=>x.classList.remove("is-map-selected"));
  if(pin){pin.classList.add("is-selected");pin.setAttribute("aria-pressed","true")}
  let target=null,detail="";
- if(type==="activity"){const item=activeTrip()?.activities.find(x=>x.id===id);target=$(".activity-row").find(row=>row.querySelector('[data-id="'+CSS.escape(id)+'"]'));if(item)detail=(item.category||"Activité")+" · "+(item.date?dateLabel(item.date):"À planifier")+" · "+(item.address||"Adresse à préciser")}
+ if(type==="activity"){const item=activeTrip()?.activities.find(x=>x.id===id);target=Array.from($(".activity-row")).find(row=>row.querySelector('[data-action="activity-detail"][data-id="'+CSS.escape(id)+'"]'))||null;if(item)detail=(item.category||"Activité")+" · "+(item.date?dateLabel(item.date):"À planifier")+" · "+(item.address||"Adresse à préciser")}
  else if(type==="stay"){target=$("#trip-accommodation");detail=activeTrip()?.accommodation?.address||"Hébergement"}
  if(target){target.classList.add("is-map-selected");target.scrollIntoView({behavior:"smooth",block:"nearest"})}
  const card=$("#map-selection-card");if(card){card.innerHTML="<strong>"+esc(label)+"</strong><span>"+esc(detail)+"</span>"+(type==="activity"?'<button type="button" data-action="activity-detail" data-id="'+esc(id)+'">Ouvrir la fiche ↗</button>':'<button type="button" data-action="edit-accommodation">Modifier</button>');card.hidden=false}
