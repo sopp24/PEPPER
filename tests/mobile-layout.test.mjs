@@ -61,5 +61,5 @@ test("le planificateur prépare Google Maps pour les quatre modes et Waze pour l
 });
 
 test("le cache du site est renouvelé pour charger la nouvelle interface mobile", () => {
-  assert.match(serviceWorker, /const CACHE = "pepper-static-v42"/);
+  assert.match(serviceWorker, /const CACHE = "pepper-static-v43"/);
 });
