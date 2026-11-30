@@ -1041,3 +1041,26 @@ input,select,textarea{font-size:16px}
     bottom:calc(72px + env(safe-area-inset-bottom) + max(6px,env(safe-area-inset-bottom)))!important;
   }
 }
+
+
+/* PEPPER — navigation mobile par rubriques + itinéraires */
+@media(max-width:760px){
+ .desktop-hub-toggle{display:none!important}
+ .map-tools .glass-group .mobile-route-plus{display:inline-flex!important;align-items:center;justify-content:center;width:44px!important;height:44px!important;min-width:44px!important;padding:0!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:999px!important;color:#fff!important;background:rgba(255,255,255,.09)!important;font-size:18px!important;line-height:1}
+ #hub-cards,#hub-dots{display:none!important}
+ .mobile-dock{display:flex;justify-content:flex-start;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:6px 5px calc(6px + env(safe-area-inset-bottom))}
+ .mobile-dock::-webkit-scrollbar{display:none}
+ .mobile-dock button{flex:0 0 66px;min-width:66px;scroll-snap-align:center;white-space:nowrap}
+ .mobile-dock button span{font-size:19px;line-height:1.15}
+ .mobile-dock button small{font-size:9px}
+ .mobile-dock button.is-current{color:#fff;background:rgba(139,217,232,.12);border-radius:10px}
+ .sheet-close{width:38px;height:38px;font-size:25px;line-height:1}
+ body.map-full .mobile-dock{display:flex!important}
+}
+@media(min-width:761px){.mobile-route-plus{display:none!important}}
+.route-current-label{display:flex!important;flex-direction:row;align-items:center;gap:8px;margin-top:8px;color:#c6cbd0!important;font-size:11px!important;letter-spacing:0!important;text-transform:none!important}
+.route-current-label input{width:16px;min-height:16px;accent-color:#8bd9e8}
+.route-ready{margin:0 0 10px;color:#d9f3f6;font-size:12px;line-height:1.5}
+.route-app-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:8px}
+.route-app-link{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px;border:1px solid rgba(139,217,232,.25);border-radius:10px;color:#dffaff;text-align:center;text-decoration:none;background:rgba(139,217,232,.09);font-size:11px;font-weight:700}
+.route-waze-link{border-color:rgba(242,166,111,.3);color:#ffe0c5;background:rgba(242,166,111,.09)}

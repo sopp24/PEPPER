@@ -7,16 +7,15 @@ const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const ui = readFileSync(new URL("../ui.css", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../service-worker.js", import.meta.url), "utf8");
 
-test("le carrousel mobile du carnet reste visible et accessible", () => {
-  assert.match(index, /id="hub-cards" class="hub-cards" role="region"/);
-  assert.match(index, /Cartes d’informations du voyage/);
-  assert.match(ui, /\.map-hub \.hub-cards\s*\{\s*display:flex!important/);
-  assert.match(ui, /scroll-snap-type:x mandatory/);
-  assert.match(ui, /\.map-hub \.hub-dots\s*\{\s*display:flex!important/);
-  assert.doesNotMatch(
-    ui,
-    /\.map-hub \.hub-cards,\s*\.map-hub \.hub-dots\{display:none!important\}/
-  );
+test("la navigation mobile utilise une barre de rubriques et masque les cartes flottantes", () => {
+  assert.match(index, /<nav class="mobile-dock" aria-label="Informations du voyage">/);
+  for (const id of ["trip-itinerary", "trip-accommodation", "trip-transport", "trip-citytransit", "trip-weather", "trip-essentials", "assistant-panel"]) {
+    assert.ok(index.includes('data-panel="' + id + '"'), "Rubrique mobile absente : " + id);
+  }
+  assert.match(index, /class="mobile-route-plus" data-action="route-planner"/);
+  assert.match(ui, /#hub-cards,#hub-dots\{display:none!important\}/);
+  assert.match(ui, /\.mobile-dock\{display:flex;justify-content:flex-start/);
+  assert.match(ui, /\.desktop-hub-toggle\{display:none!important\}/);
 });
 
 test("les informations météo, logement, activités et transports ont chacune leur panneau complet", () => {
@@ -52,6 +51,15 @@ test("les panneaux, formulaires et réglages restent utilisables au toucher", ()
   assert.match(ui, /\.settings-tabs\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
 
+
+test("le planificateur prépare Google Maps pour les quatre modes et Waze pour la voiture", () => {
+  for (const mode of ["driving", "walking", "transit", "bicycling"]) assert.ok(app.includes('value="' + mode + '"'));
+  assert.ok(app.includes("https://www.google.com/maps/dir/?"));
+  assert.ok(app.includes("https://waze.com/ul?q="));
+  assert.ok(app.includes('if(n==="route-planner")'));
+  assert.ok(app.includes('if(fid==="route-planner-form")'));
+});
+
 test("le cache du site est renouvelé pour charger la nouvelle interface mobile", () => {
-  assert.match(serviceWorker, /const CACHE = "pepper-static-v42"/);
+  assert.match(serviceWorker, /const CACHE = "pepper-static-v43"/);
 });
