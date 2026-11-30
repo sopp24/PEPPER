@@ -1046,12 +1046,12 @@ input,select,textarea{font-size:16px}
 /* PEPPER — navigation mobile par rubriques + itinéraires */
 @media(max-width:760px){
  .desktop-hub-toggle{display:none!important}
- .map-tools .glass-group .mobile-route-plus{display:inline-flex!important;align-items:center;justify-content:center;width:44px!important;height:44px!important;min-width:44px!important;padding:0!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:999px!important;color:#fff!important;background:rgba(255,255,255,.09)!important;font-size:18px!important;line-height:1}
+ .map-tools .glass-group .mobile-route-plus{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;aspect-ratio:1/1;padding:0!important;border:0!important;border-radius:50%!important;color:#261812!important;background:var(--grad)!important;box-shadow:0 5px 16px rgba(242,145,127,.3)!important;font-size:18px!important;line-height:1}
  #hub-cards,#hub-dots{display:none!important}
  .mobile-dock{display:flex;justify-content:flex-start;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:6px 5px calc(6px + env(safe-area-inset-bottom))}
  .mobile-dock::-webkit-scrollbar{display:none}
  .mobile-dock button{flex:0 0 66px;min-width:66px;scroll-snap-align:center;white-space:nowrap}
- .mobile-dock button span{font-size:19px;line-height:1.15}
+ .mobile-dock button span{display:grid;place-items:center;width:22px;height:22px;font-size:0;line-height:1}.mobile-dock button span svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
  .mobile-dock button small{font-size:9px}
  .mobile-dock button.is-current{color:#fff;background:rgba(139,217,232,.12);border-radius:10px}
  .sheet-close{width:38px;height:38px;font-size:25px;line-height:1}
