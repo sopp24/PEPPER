@@ -64,6 +64,8 @@ test("le planificateur prépare Google Maps pour les quatre modes et Waze pour l
   assert.ok(app.includes('$(".jalap-map-pin.is-selected").forEach'));
   assert.ok(app.includes('$(".is-map-selected").forEach'));
   assert.ok(app.includes('$(".activity-row").find'));
+  assert.ok(app.includes('https://routing.openstreetmap.de/routed-bike/route/v1/driving/'));
+  assert.ok(app.includes('https://routing.openstreetmap.de/routed-foot/route/v1/driving/'));
 });
 
 test("le cache du site est renouvelé pour charger la nouvelle interface mobile", () => {
