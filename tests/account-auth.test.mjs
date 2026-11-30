@@ -30,7 +30,7 @@ test("les comptes PEPPER utilisent la confirmation e-mail et Google OAuth", () =
 });
 
 test("JALAP Modification effectue une recherche web et applique les opérations immédiatement", () => {
-  assert.match(app, /tools:\[\{type:"google_search"\}\]/);
+  assert.match(app, /tools:\[\{type:"web_search_20250305",name:"web_search",max_uses:3\}\]/);
   assert.match(app, /googleSearch:true,includeSources:true/);
   assert.match(app, /jalapPendingProposal\.length\)\{\s*applyJalapProposal\(\)/);
   assert.match(app, /function appendJalapSources/);
