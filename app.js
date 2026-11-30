@@ -2408,7 +2408,8 @@ function sbStoreSession(j){
   app_metadata:rawUser.app_metadata||prior.app_metadata||{},
   identities:rawUser.identities||prior.identities||[]
  };
- const s={access_token:j.access_token||previous?.access_token,refresh_token:j.refresh_token||previous?.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),user};
+ const expiresAt=Number(j?.expires_at)||0,expiresIn=Number(j?.expires_in)||3600;
+ const s={access_token:j.access_token||previous?.access_token,refresh_token:j.refresh_token||previous?.refresh_token,expires_at:expiresAt>0?expiresAt:Math.floor(Date.now()/1000)+expiresIn,user};
  localStorage.setItem(SB_SESSION_KEY,JSON.stringify(s));return s
 }
 function sbClearSession(){localStorage.removeItem(SB_SESSION_KEY)}

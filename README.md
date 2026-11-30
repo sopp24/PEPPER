@@ -17,7 +17,7 @@ PEPPER utilise ton projet Supabase pour créer les comptes, confirmer les adress
 ### Préparer Supabase
 
 1. Supabase → **SQL Editor** → colle et exécute `supabase/schema.sql` (une seule fois).
-2. Supabase → **Authentication → Providers → Email** : laisse Email activé et active impérativement **Confirm email**. La création de compte envoie alors un lien de confirmation ; aucun compte par mot de passe ne doit être utilisable avant le clic sur ce lien.
+2. Supabase → **Authentication → Providers → Email** : laisse Email activé et active impérativement **Confirm email**. La création de compte envoie alors un lien de confirmation ; aucun compte par mot de passe ne doit être utilisable avant le clic sur ce lien. Si tu as personnalisé le modèle « Confirm signup » et qu’il redirige encore vers `{{ .SiteURL }}`, remplace cette variable par `{{ .RedirectTo }}` pour conserver le retour vers PEPPER.
 3. Supabase → **Authentication → URL Configuration** :
    - Site URL : `https://sopp24.github.io/PEPPER/`
    - Redirect URLs : ajoute exactement `https://sopp24.github.io/PEPPER/` (et l’URL locale de développement si nécessaire).
