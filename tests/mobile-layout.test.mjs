@@ -6,6 +6,7 @@ const index = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const ui = readFileSync(new URL("../ui.css", import.meta.url), "utf8");
 const serviceWorker = readFileSync(new URL("../service-worker.js", import.meta.url), "utf8");
+const manifest = JSON.parse(readFileSync(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
 
 test("la navigation mobile utilise une barre de rubriques et masque les cartes flottantes", () => {
   assert.match(index, /<nav class="mobile-dock" aria-label="Informations du voyage">/);
@@ -63,5 +64,14 @@ test("le planificateur prépare Google Maps pour les quatre modes et Waze pour l
 });
 
 test("le cache du site est renouvelé pour charger la nouvelle interface mobile", () => {
-  assert.match(serviceWorker, /const CACHE = "pepper-static-v46"/);
+  assert.match(serviceWorker, /const CACHE = "pepper-static-v47"/);
+});
+
+
+test("l’installation PEPPER utilise son URL propre et ses icônes iPhone", () => {
+  assert.equal(manifest.start_url, "./");
+  assert.equal(manifest.scope, "/PEPPER/");
+  assert.match(index, /href="https:\/\/sopp24\.github\.io\/PEPPER\/assets\/pepper-favicon\.svg"/);
+  assert.match(index, /rel="apple-touch-icon"[^>]+href="https:\/\/sopp24\.github\.io\/PEPPER\/assets\/apple-touch-icon\.png/);
+  assert.doesNotMatch(index, /sopp-home-float|sopp24\.github\.io\/SOPP-agents|from=sopp-agents/i);
 });
