@@ -57,7 +57,7 @@ test("le planificateur prépare Google Maps pour les quatre modes et Waze pour l
   for (const mode of ["driving", "walking", "transit", "bicycling"]) assert.ok(app.includes('value="' + mode + '"'));
   assert.ok(app.includes("https://www.google.com/maps/dir/?"));
   assert.ok(app.includes("https://waze.com/ul?ll="));
-  assert.ok(app.includes("const point=await geocode(destination)"));
+  assert.ok(app.includes("const to=await geocode(destination)"));
   assert.ok(app.includes('dir_action:"navigate"'));
   assert.ok(app.includes('if(n==="route-planner")'));
   assert.ok(app.includes('if(fid==="route-planner-form")'));
