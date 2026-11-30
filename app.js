@@ -106,7 +106,7 @@ state.trips.forEach(t=>{t.activities=t.activities||[];t.expenses=t.expenses||[];
 let map=null,markers=null,activityMarkerIndex={},mapTripId=null,mapLibraryRetryCount=0,weatherData=null,weatherError="",weatherRequest=0,weatherRefreshAnimationUntil=0,transportRefreshTimer=null,pepperDbPromise=null,leafletPromise=null,geocodeInFlight=new Set();
 let jalapMessages=[],jalapPendingProposal=null,jalapPendingTripId=null,jalapBusy=false,jalapMode=(()=>{try{const v=localStorage.getItem('pepper-jalap-mode-v1');return v==='edit'||v==='development'?v:'advice'}catch(e){return 'advice'}})(),jalapDevChanges=null,jalapDevOriginalRequest='',jalapDevBusy=false,jalapDevBaseSha=null,jalapDevBaseFiles=[];
 let githubSyncTimer=null,githubSyncRunning=false,githubSyncAgain=false,githubSyncStatus="local",githubLastContent="",githubSyncError="";
-const JALAP_DEV_PATHS=["index.html","app.js","styles.css","manifest.webmanifest","service-worker.js","README.md","lib/gemini-api.mjs","tests/gemini-api.test.mjs","assets/jalap.svg","assets/pepper-favicon.svg","tests/jalap.test.mjs","tests/jalap-dev.test.mjs"];
+const JALAP_DEV_PATHS=["index.html","app.js","styles.css","manifest.webmanifest","service-worker.js","README.md","tests/jalap.test.mjs","assets/jalap.svg","assets/pepper-favicon.svg","tests/jalap.test.mjs","tests/jalap-dev.test.mjs"];
 const modalRoot=$("#modal-root");
 let showHome=true;
 if(isPresentationPreview)showHome=false;
@@ -1291,7 +1291,7 @@ function settingsModal(tab){
   +'<details class="settings-more"><summary>Comment ça marche ?</summary><p>Chaque modification est d’abord enregistrée sur cet appareil, puis synchronisée avec ton compte Supabase. Les voyages sont fusionnés voyage par voyage et les suppressions sont propagées. La synchronisation reprend au retour sur l’onglet et toutes les 2 minutes.</p></details></section>'
   +'<form id="settings-form" class="settings-form">'
   +'<section class="settings-panel" data-panel="ai"><div class="settings-head"><h3>JALAP · Intelligence artificielle</h3>'+chip(!!claude,"Clé enregistrée","Pas de clé")+'</div><p class="settings-lead">Une seule clé Claude fait fonctionner JALAP (voyage et développement).</p>'
-  +'<div class="settings-card"><div class="field full"><label>CLÉ API GOOGLE GEMINI</label><input type="password" name="claudeApiKey" value="'+esc(gemini)+'" autocomplete="off" placeholder="sk-ant-…"></div><div class="settings-actions"><button type="button" class="small-button" data-action="ai-setup">✦ Assistant de configuration</button><a class="small-button" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Créer une clé ↗</a></div></div>'
+  +'<div class="settings-card"><div class="field full"><label>CLÉ API ANTHROPIC</label><input type="password" name="claudeApiKey" value="'+esc(claude)+'" autocomplete="off" placeholder="sk-ant-…"></div><div class="settings-actions"><button type="button" class="small-button" data-action="ai-setup">✦ Assistant de configuration</button><a class="small-button" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Créer une clé ↗</a></div></div>'
   +'<details class="settings-more"><summary>Confidentialité</summary><p>La clé reste dans le stockage local de ce navigateur. Les demandes de JALAP peuvent être envoyées à Anthropic ; le mode Modification utilise Web Search. Ne transmets rien de sensible. <a href="https://www.anthropic.com/pricing" target="_blank" rel="noopener noreferrer">Tarifs et quotas ↗</a></p></details></section>'
   +'<div class="settings-save"><button class="secondary-button" type="button" data-action="close-modal">Fermer</button><button class="primary-button" type="submit">Enregistrer</button></div></form>'
   +'<section class="settings-panel" data-panel="data"><div class="settings-head"><h3>Données de cet appareil</h3></div><div class="settings-stats"><div><small>Voyages</small><strong>'+state.trips.length+'</strong></div><div><small>Voyage actif</small><strong>'+esc(t?.destination||"Aucun")+'</strong></div></div>'
@@ -1570,7 +1570,7 @@ function selectJalapDevFiles(message){
  if(/offline|hors connexion|cache|service.?worker|pwa|installation/i.test(text))files.push("service-worker.js","manifest.webmanifest");
  if(/documentation|readme|notice|guide|documenter/i.test(text))files.push("README.md");
  if(/mascotte|logo|icone|icône|favicon|avatar|piment/i.test(text))files.push("assets/jalap.svg","assets/pepper-favicon.svg");
- if(/gemini|api.?key|clé api|modèle|assistant|jalap/i.test(text))files.push("lib/gemini-api.mjs");
+ if(/claude|api.?key|clé api|modèle|assistant|jalap/i.test(text))files.push("lib/gemini-api.mjs");
  if(/test|tests|régression|couverture/i.test(text))files.push("tests/gemini-api.test.mjs","tests/jalap.test.mjs","tests/jalap-dev.test.mjs");
  return [...new Set(files)].filter(path=>JALAP_DEV_PATHS.includes(path));
 }
@@ -1633,7 +1633,7 @@ function buildJalapDevContext(message,files){
   }else if(file.path==="app.js"){
    let needles=["function render()","function save(options","function renderMap(t)","function renderActivities(t)","function renderChecklist(t)","function markActivity","function markChecklist"];
    if(/météo|meteo|weather/i.test(request))needles.push("async function fetchWeather(t)");
-   if(/jalap|assistant|agent|gemini|api/i.test(request))needles.push("async function sendJalapMessage(event)","async function callClaudeStructured","CLAUDE_MODEL");
+   if(/jalap|assistant|agent|claude|api/i.test(request))needles.push("async function sendJalapMessage(event)","async function callClaudeStructured","CLAUDE_MODEL");
    if(/reservation|réservation|booking/i.test(request))needles.push("function activityOfficialUrl","function markActivityBooked");
    excerpt=addWindows(file.content,needles,12500);
   }else{
