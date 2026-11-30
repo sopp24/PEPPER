@@ -1064,3 +1064,5 @@ input,select,textarea{font-size:16px}
 .route-app-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:8px}
 .route-app-link{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px;border:1px solid rgba(139,217,232,.25);border-radius:10px;color:#dffaff;text-align:center;text-decoration:none;background:rgba(139,217,232,.09);font-size:11px;font-weight:700}
 .route-waze-link{border-color:rgba(242,166,111,.3);color:#ffe0c5;background:rgba(242,166,111,.09)}
+
+.route-waze-note{margin:8px 0 0;color:#e8b99a;font-size:11px;line-height:1.45}
