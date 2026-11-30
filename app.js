@@ -1544,7 +1544,8 @@ async function callClaudeStructured(system,prompt,schema,maxTokens=2200,keyOverr
   throw new Error(message);
  }
  const blocks=Array.isArray(payload?.content)?payload.content:[];
- const responseText=blocks.filter(block=>block?.type==="text"&&typeof block.text==="string").map(block=>block.text).join("\n").trim();
+ const textBlocks=blocks.filter(block=>block?.type==="text"&&typeof block.text==="string");
+ const responseText=String(textBlocks[textBlocks.length-1]?.text||"").trim();
  if(!responseText)throw new Error("Claude n'a pas renvoyé de texte exploitable. Vérifie ton solde API et réessaie.");
  try{
   const result=JSON.parse(responseText);
@@ -2339,7 +2340,7 @@ async function aiSetupTest(){
  if(!key){out.innerHTML='<span class="bad">Colle d’abord ta clé API Anthropic.</span>';input.focus();return}
  btn.disabled=true;btn.textContent="Test en cours…";out.innerHTML='<span class="loading-spinner"></span> Connexion à Claude…';
  try{
-  const result=await callClaudeStructured("Tu es un test de connexion. Réponds uniquement avec le JSON demandé.","Réponds avec {\"ok\":true}.",{type:"object",properties:{ok:{type:"boolean"}},required:["ok"]},200,key);
+  const result=await callClaudeStructured("Tu es un test de connexion. Réponds uniquement avec le JSON demandé.","Réponds avec {\"ok\":true}.",{type:"object",properties:{ok:{type:"boolean"}},required:["ok"],additionalProperties:false},200,key);
   if(!result||result.ok!==true)throw new Error("Réponse inattendue de Claude.");
   localStorage.setItem(CLAUDE_API_KEY_KEY,key);localStorage.removeItem(LEGACY_CLAUDE_API_KEY_KEY);localStorage.setItem(AI_VERIFIED_KEY,new Date().toISOString());
   out.innerHTML='<span class="ok">✓ Connexion réussie. JALAP est prêt.</span>';btn.textContent="Terminer";btn.disabled=false;btn.dataset.action="close-modal";
