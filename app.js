@@ -103,7 +103,7 @@ let state=isPresentationPreview?{trips:[buildPresentationDemoTrip()],activeTripI
 state.trips=Array.isArray(state.trips)?state.trips:[];
 state.deletedTrips=state.deletedTrips&&typeof state.deletedTrips==="object"&&!Array.isArray(state.deletedTrips)?state.deletedTrips:{};
 state.trips.forEach(t=>{t.activities=t.activities||[];t.expenses=t.expenses||[];t.checklist=t.checklist||[];t.transport=t.transport||[];t.accommodation=t.accommodation||null});
-let map=null,markers=null,activityMarkerIndex={},mapTripId=null,mapLibraryRetryCount=0,weatherData=null,weatherError="",weatherRequest=0,weatherRefreshAnimationUntil=0,transportRefreshTimer=null,pepperDbPromise=null,leafletPromise=null,geocodeInFlight=new Set();
+let map=null,markers=null,activityMarkerIndex={},mapTripId=null,mapLibraryRetryCount=0,weatherData=null,weatherError="",weatherRequest=0,weatherRefreshAnimationUntil=0,weatherRefreshTarget="",transportRefreshTimer=null,pepperDbPromise=null,leafletPromise=null,geocodeInFlight=new Set();
 let jalapMessages=[],jalapPendingProposal=null,jalapPendingTripId=null,jalapBusy=false,jalapMode=(()=>{try{const v=localStorage.getItem('pepper-jalap-mode-v1');return v==='edit'||v==='development'?v:'advice'}catch(e){return 'advice'}})(),jalapDevChanges=null,jalapDevOriginalRequest='',jalapDevBusy=false,jalapDevBaseSha=null,jalapDevBaseFiles=[];
 let githubSyncTimer=null,githubSyncRunning=false,githubSyncAgain=false,githubSyncStatus="local",githubLastContent="",githubSyncError="";
 const JALAP_DEV_PATHS=["index.html","app.js","styles.css","manifest.webmanifest","service-worker.js","README.md","tests/jalap.test.mjs","assets/jalap.svg","assets/pepper-favicon.svg","tests/jalap.test.mjs","tests/jalap-dev.test.mjs"];
@@ -1079,16 +1079,15 @@ function weatherWindDirection(degrees){
  const labels=["N","NE","E","SE","S","SO","O","NO"];
  const value=Number(degrees);return Number.isFinite(value)?labels[Math.round((((value%360)+360)%360)/45)%8]:"";
 }
-function animateWeatherRefresh(){
+function animateWeatherRefresh(button){
+ weatherRefreshTarget=button?.classList.contains("hub-refresh")?"hub":"panel";
  weatherRefreshAnimationUntil=Date.now()+900;
- $$('[data-action="refresh-weather"]').forEach(button=>{
-  button.classList.remove("is-spinning");void button.offsetWidth;button.classList.add("is-spinning");
- });
+ if(button){button.classList.remove("is-spinning");void button.offsetWidth;button.classList.add("is-spinning")}
 }
 function renderWeather(){
  const n=$("#weather-content");if(!n)return;queueMicrotask(()=>{const t=activeTrip();if(t)renderHub(t)});
  if(!weatherData){
-  n.innerHTML='<div class="weather-unavailable">'+esc(weatherError||"Recherche de la météo…")+'</div><button class="text-button weather-refresh'+(Date.now()<weatherRefreshAnimationUntil?" is-spinning":"")+'" type="button" data-action="refresh-weather">Actualiser ↻</button>';
+  n.innerHTML='<div class="weather-unavailable">'+esc(weatherError||"Recherche de la météo…")+'</div><button class="text-button weather-refresh'+(Date.now()<weatherRefreshAnimationUntil&&weatherRefreshTarget==="panel"?" is-spinning":"")+'" type="button" data-action="refresh-weather">Actualiser ↻</button>';
   return;
  }
  const data=weatherData.data||{},c=data.current||{},d=data.daily||{},h=data.hourly||{},trip=activeTrip();
@@ -1966,7 +1965,7 @@ function onAction(event){
  if(n==="edit-transport"){transportForm(activeTrip().transport.find(x=>x.id===id));return}if(n==="delete-transport"){if(confirm("Supprimer ce trajet ?"))deleteTransport(id);return}
  if(n==="add-activity"){activityForm();return}if(n==="edit-activity"){const activity=activeTrip()?.activities.find(x=>x.id===id);if(activity)activityForm(activity);return}
  if(n==="activity-detail"){detailModal(id);return}if(n==="mark-activity-booked"){markActivityBooked(id);return}if(n==="delete-activity"){if(confirm("Supprimer cette activité ?"))deleteActivity(id);return}
- if(n==="focus-activity-map"){focusActivityOnMap(id);return}if(n==="fit-map"){fitMap();return}if(n==="refresh-map"){const t=activeTrip();if(t){if(!t.geo)fetchDestination(t);else{renderMap(t);geocodeMissingActivities(t)}}return}if(n==="refresh-weather"){animateWeatherRefresh();const t=activeTrip();if(t){if(!t.geo)fetchDestination(t);else fetchWeather(t)}return}if(n==="export-ics"){exportICS();return}if(n==="export-json"){exportJSON();return}
+ if(n==="focus-activity-map"){focusActivityOnMap(id);return}if(n==="fit-map"){fitMap();return}if(n==="refresh-map"){const t=activeTrip();if(t){if(!t.geo)fetchDestination(t);else{renderMap(t);geocodeMissingActivities(t)}}return}if(n==="refresh-weather"){animateWeatherRefresh(el);const t=activeTrip();if(t){if(!t.geo)fetchDestination(t);else fetchWeather(t)}return}if(n==="export-ics"){exportICS();return}if(n==="export-json"){exportJSON();return}
  if(n==="copy-trip-context"){copyContext();return}if(n==="copy-jalap-request"){copyRequest();return}if(n==="copy-jalap-audit"){copyJalapAudit();return}
 }
 document.addEventListener("click",onAction);
@@ -2310,7 +2309,7 @@ function renderHub(t){
   const c=weatherData.data.current,d=weatherData.data.daily;let first=0;if(t.startDate){const m=d.time.indexOf(t.startDate);if(m>=0)first=m}
   const stamp=weatherData.fetchedAt?new Intl.DateTimeFormat(LOCALE(),{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(weatherData.fetchedAt)):"—";
   const days=d.time.slice(first,first+5).map((date,i)=>{const k=first+i,label=date===today()?"Auj.":new Intl.DateTimeFormat(LOCALE(),{weekday:"short",day:"numeric"}).format(new Date(date+"T12:00:00"));return '<div><span>'+esc(label)+'</span><b>'+weatherIcon(d.weather_code[k])+'</b><span>'+Math.round(d.temperature_2m_min[k])+'° / '+Math.round(d.temperature_2m_max[k])+'°</span></div>'}).join("");
-  weather=hubCard("weather","","💡 Météo à destination",'<button type="button" class="hub-refresh'+(Date.now()<weatherRefreshAnimationUntil?" is-spinning":"")+'" data-action="refresh-weather" aria-label="Actualiser la météo">↻</button>','<div class="hub-weather-now"><strong class="hub-temp">'+Math.round(c.temperature_2m)+'°</strong><div><b>'+weatherIcon(c.weather_code)+' '+esc(weatherText(c.weather_code))+'</b><small>Ressenti '+Math.round(c.apparent_temperature)+'° <i>•</i> Vent '+Math.round(c.wind_speed_10m)+' km/h</small><small>Humidité '+c.relative_humidity_2m+' %</small></div></div><small class="hub-weather-stamp">'+(weatherData.stale?"Dernière mise à jour connue : ":"Actualisée le ")+esc(stamp)+'</small><div class="hub-days">'+days+'</div>',"trip-weather");
+  weather=hubCard("weather","","💡 Météo à destination",'<button type="button" class="hub-refresh'+(Date.now()<weatherRefreshAnimationUntil&&weatherRefreshTarget==="hub"?" is-spinning":"")+'" data-action="refresh-weather" aria-label="Actualiser la météo">↻</button>','<div class="hub-weather-now"><strong class="hub-temp">'+Math.round(c.temperature_2m)+'°</strong><div><b>'+weatherIcon(c.weather_code)+' '+esc(weatherText(c.weather_code))+'</b><small>Ressenti '+Math.round(c.apparent_temperature)+'° <i>•</i> Vent '+Math.round(c.wind_speed_10m)+' km/h</small><small>Humidité '+c.relative_humidity_2m+' %</small></div></div><small class="hub-weather-stamp">'+(weatherData.stale?"Dernière mise à jour connue : ":"Actualisée le ")+esc(stamp)+'</small><div class="hub-days">'+days+'</div>',"trip-weather");
  }else weather=hubCard("weather","","💡 Météo à destination","⛅",'<p class="hub-empty">'+esc(weatherError||"Recherche de la météo…")+'</p>',"trip-weather");
  /* activités */
  const acts=(t.activities||[]).slice().sort((a,b)=>((a.date||"9999-99-99")+" "+(a.startTime||"99:99")).localeCompare((b.date||"9999-99-99")+" "+(b.startTime||"99:99")));
