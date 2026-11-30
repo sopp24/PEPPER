@@ -1147,8 +1147,8 @@ async function prepareRouteLinks(form){
   const route=json.routes[0];mapRouteCoords=route.geometry.coordinates;
   if(map&&map.getSource("pepper-route"))map.getSource("pepper-route").setData({type:"Feature",geometry:route.geometry,properties:{}});else if(map&&mapStyleReady)addMapOverlays();
   if(map){const bounds=new maplibregl.LngLatBounds();mapRouteCoords.forEach(point=>bounds.extend(point));map.fitBounds(bounds,{padding:70,duration:900,maxZoom:15})}
-  const km=(route.distance/1000).toFixed(1),mins=Math.round(route.duration/60),url="https://www.google.com/maps/dir/?"+new URLSearchParams({api:"1",origin,destination,travelmode:mode==="driving"?"driving":mode==="walking"?"walking":"bicycling"});
-  out.innerHTML='<div class="route-result-summary"><strong>'+km+' km</strong><span>Environ '+mins+' min</span></div><p class="route-ready">Le parcours est tracé sur la carte PEPPER.</p><a class="route-app-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Navigation détaillée ↗</a><small class="field-help">Calcul OpenStreetMap / OSRM, durée indicative sans trafic temps réel.</small>';
+  const km=(route.distance/1000).toFixed(1),mins=Math.round(route.duration/60),url="https://www.google.com/maps/dir/?"+new URLSearchParams({api:"1",origin,destination,travelmode:mode==="driving"?"driving":mode==="walking"?"walking":"bicycling"}),wazeUrl="https://waze.com/ul?ll="+encodeURIComponent(to.lat+","+to.lon)+"&navigate=yes";
+  out.innerHTML='<div class="route-result-summary"><strong>'+km+' km</strong><span>Environ '+mins+' min</span></div><p class="route-ready">Le parcours est tracé sur la carte PEPPER.</p><a class="route-app-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Navigation détaillée ↗</a>'+(mode==="driving"?'<a class="route-app-link" href="'+esc(wazeUrl)+'" target="_blank" rel="noopener noreferrer">Ouvrir dans Waze ↗</a>':"")+'<small class="field-help">Calcul OpenStreetMap / OSRM, durée indicative sans trafic temps réel.</small>';
  }catch(error){out.innerHTML='<p class="route-error">'+esc(error.message||"Calcul impossible.")+'</p>'}
 }
 function tripForm(t){
