@@ -1473,7 +1473,7 @@ async function callGeminiStructured(system,prompt,schema,maxTokens=2200,keyOverr
  const googleSearch=options.googleSearch===true;
  const response=await fetch("https://generativelanguage.googleapis.com/v1beta/interactions",{
   method:"POST",
-  headers:{"content-type":"application/json","x-goog-api-key":key,...(googleSearch?{"Api-Revision":"2026-05-20"}:{})},
+  headers:{"content-type":"application/json","x-goog-api-key":key},
   body:JSON.stringify({
    model:GEMINI_MODEL,
    store:false,
@@ -2444,7 +2444,7 @@ async function restoreSupabaseAuthFromUrl(){
  const accessToken=params.get("access_token"),refreshToken=params.get("refresh_token");
  const errorText=params.get("error_description")||params.get("error");
  if(!accessToken||!refreshToken){
-  if(errorText){history.replaceState(null,"",location.pathname+location.search);toast("Connexion annulée : "+decodeURIComponent(errorText.replace(/\+/g," ")),"error")}
+  if(errorText){history.replaceState(null,"",location.pathname+location.search);toast("Connexion annulée : "+errorText,"error")}
   return false;
  }
  try{
