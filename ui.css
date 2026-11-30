@@ -687,14 +687,13 @@ html{scrollbar-gutter:stable}
    Réglages lisibles (onglets) + améliorations téléphone
    ===================================================================== */
 .settings{display:flex;flex-direction:column;gap:14px;min-width:0}
-.settings-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.05);position:sticky;top:-1px;z-index:3}
+.settings-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.05);position:sticky;top:-1px;z-index:3}
 .settings-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:0;border-radius:10px;background:transparent;color:#a9a5a1;font-size:13px;font-weight:600;transition:background .2s,color .2s}
 .settings-tabs button span{font-size:14px;opacity:.9}
 .settings-tabs button[aria-selected="true"]{background:rgba(255,255,255,.12);color:#fff}
 .settings-tabs button:hover{color:#fff}
 .settings[data-tab="account"] [data-panel]:not([data-panel="account"]),
 .settings[data-tab="ai"] [data-panel]:not([data-panel="ai"]),
-.settings[data-tab="github"] [data-panel]:not([data-panel="github"]),
 .settings[data-tab="data"] [data-panel]:not([data-panel="data"]){display:none}
 .settings[data-tab="account"] .settings-form,.settings[data-tab="data"] .settings-form{display:none}
 .settings-form{display:flex;flex-direction:column;gap:14px}
@@ -1066,3 +1065,47 @@ input,select,textarea{font-size:16px}
 .route-waze-link{border-color:rgba(242,166,111,.3);color:#ffe0c5;background:rgba(242,166,111,.09)}
 
 .route-waze-note{margin:8px 0 0;color:#e8b99a;font-size:11px;line-height:1.45}
+
+
+/* PEPPER — authentification Supabase */
+.topbar-actions{position:relative}
+.topbar-auth{display:flex;align-items:center;gap:7px}
+.auth-button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;max-width:145px;padding:0 13px;border:1px solid rgba(255,255,255,.15);border-radius:999px;color:#e3e1df;background:rgba(255,255,255,.055);font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.auth-signup{border-color:rgba(242,166,111,.45);color:#24170f;background:linear-gradient(120deg,#f5b47c,#ee8f78)}
+.auth-button:hover,.auth-google:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.auth-button:active,.auth-google:active{transform:scale(.98)}
+.settings-account .avatar-image{display:block;object-fit:cover;border:1px solid rgba(255,255,255,.14)}
+.account-auth{display:flex;flex-direction:column;gap:13px}
+.account-auth-form{display:flex;flex-direction:column;gap:3px}
+.account-auth-form .field{margin-bottom:10px}
+.account-auth-form .field input{min-height:44px;font-size:13px}
+.account-submit{width:100%;min-height:45px}
+.auth-divider{display:flex;align-items:center;gap:12px;color:#777d82;font-size:11px}
+.auth-divider::before,.auth-divider::after{content:"";height:1px;flex:1;background:rgba(255,255,255,.1)}
+.auth-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:45px;border:1px solid rgba(255,255,255,.16);border-radius:11px;color:#e8e8e8;background:#202226;font-size:13px;font-weight:650;transition:transform .18s,filter .18s}
+.google-g{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#4285f4;background:#fff;font:700 15px Arial,sans-serif}
+.auth-switch{margin:0;color:#a8aaad;text-align:center;font-size:12px}
+.auth-switch button{padding:0;border:0;color:#f5b47c;background:none;font-size:inherit;font-weight:700}
+.auth-setup-note{margin:0;color:#74797f;text-align:center;font-size:10px;line-height:1.55}
+.jalap-sources{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:95%;color:#949aa0;font-size:9px}
+.jalap-sources a{padding:3px 7px;border:1px solid rgba(255,255,255,.1);border-radius:20px;color:#e7bc9a;text-decoration:none;background:rgba(242,166,111,.05)}
+.jalap-sources a:hover{border-color:rgba(242,166,111,.35);text-decoration:underline}
+@media(max-width:760px){
+ .topbar{position:sticky;grid-template-columns:1fr}
+ .topbar-actions{position:static;grid-column:1/-1;width:100%;justify-content:flex-end;gap:6px}
+ .topbar-auth{position:absolute;left:8px;top:50%;z-index:66;transform:translateY(-50%);gap:5px}
+ .topbar-auth .auth-button{min-height:34px;max-width:108px;padding:0 8px;font-size:10px}
+ .topbar-auth .auth-login{max-width:85px}
+ .topbar-auth .auth-signup{max-width:106px}
+ .topbar-back{display:none!important}
+ .topbar-center{display:none!important}
+ .topbar .auth-button{display:inline-flex!important}
+ .topbar-actions .ghost-button{width:38px;min-width:38px}
+ .settings-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ .topbar-auth{left:6px;gap:3px}
+ .topbar-auth .auth-button{min-height:32px;padding:0 6px;font-size:9px}
+ .topbar-auth .auth-login{max-width:76px}
+ .topbar-auth .auth-signup{max-width:98px}
+}

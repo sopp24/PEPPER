@@ -48,7 +48,7 @@ test("les panneaux, formulaires et réglages restent utilisables au toucher", ()
   assert.match(ui, /\.sheet-body \.assistant-panel \.ai-form\s*\{[\s\S]*?position:sticky/);
   assert.match(ui, /\.sheet-body \.assistant-panel \.chat-actions\{display:grid;grid-template-columns:1fr/);
   assert.match(ui, /\.modal-actions\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(ui, /\.settings-tabs\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(ui, /\.settings-tabs\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 });
 
 
@@ -63,5 +63,5 @@ test("le planificateur prépare Google Maps pour les quatre modes et Waze pour l
 });
 
 test("le cache du site est renouvelé pour charger la nouvelle interface mobile", () => {
-  assert.match(serviceWorker, /const CACHE = "pepper-static-v44"/);
+  assert.match(serviceWorker, /const CACHE = "pepper-static-v46"/);
 });
