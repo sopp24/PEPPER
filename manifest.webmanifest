@@ -4,7 +4,7 @@
   "short_name": "PEPPER",
   "description": "Compagnon de voyage avant, pendant et après le séjour : itinéraire, réservations, transports et carte interactive.",
   "lang": "fr-FR",
-  "start_url": "./",
+  "start_url": "/PEPPER/",
   "scope": "/PEPPER/",
   "display": "standalone",
   "display_override": [
@@ -17,25 +17,25 @@
   "theme_color": "#090a0c",
   "icons": [
     {
-      "src": "./assets/apple-touch-icon.png",
+      "src": "/PEPPER/assets/apple-touch-icon.png",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./assets/pepper-favicon.svg",
+      "src": "/PEPPER/assets/pepper-favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "./assets/android-chrome-192x192.png",
+      "src": "/PEPPER/assets/android-chrome-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./assets/android-chrome-512x512.png",
+      "src": "/PEPPER/assets/android-chrome-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
