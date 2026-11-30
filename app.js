@@ -1098,7 +1098,7 @@ async function prepareRouteLinks(form){
   catch(error){toast("Position inaccessible. Autorise la localisation ou saisis ton départ manuellement.","error");return}
  }
  if(!origin){toast("Indique un départ ou sélectionne ta position actuelle.","error");return}
- const params=new URLSearchParams({api:"1",origin,destination,travelmode:mode}),google="https://www.google.com/maps/dir/?"+params.toString(),waze="https://waze.com/ul?ll="+encodeURIComponent(destination)+"&navigate=yes&q="+encodeURIComponent(destination);
+ const params=new URLSearchParams({api:"1",origin,destination,travelmode:mode}),google="https://www.google.com/maps/dir/?"+params.toString(),waze="https://waze.com/ul?q="+encodeURIComponent(destination)+"&navigate=yes";
  const results=$("#route-results");if(!results)return;
  results.hidden=false;
  results.innerHTML='<p class="route-ready">Ton itinéraire est prêt. Google Maps ouvrira le mode '+({driving:"voiture",walking:"piéton",transit:"transports en commun",bicycling:"vélo"}[mode]||"voiture")+'.</p><div class="route-app-links"><a class="route-app-link" href="'+esc(google)+'" target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps ↗</a>'+(mode==="driving"?'<a class="route-app-link route-waze-link" href="'+esc(waze)+'" target="_blank" rel="noopener noreferrer">Ouvrir dans Waze ↗</a>':"")+'</div><small class="field-help">Sur téléphone, les liens peuvent ouvrir l’application installée. Sur ordinateur, ils ouvrent les versions web.</small>';
