@@ -859,8 +859,20 @@ function createMap(t,center,style){
  if(window.ResizeObserver){mapResizeObserver&&mapResizeObserver.disconnect();mapResizeObserver=new ResizeObserver(()=>{if(map){map.resize();applyMapPadding();tryAutoFit()}});mapResizeObserver.observe(node)}
  updateMapStyleButtons();updateZoomPct();applyMapPadding();
 }
-function mapPin(kind,glyph,label){
- const el=document.createElement("button");el.type="button";el.className="jalap-map-pin "+kind;el.setAttribute("aria-label",label);el.innerHTML="<span>"+glyph+"</span>";return el;
+function mapPin(kind,glyph,label,itemType="",itemId=""){
+ const el=document.createElement("button");el.type="button";el.className="jalap-map-pin "+kind;el.setAttribute("aria-label",label);el.setAttribute("aria-pressed","false");el.innerHTML="<span>"+glyph+"</span>";
+ if(itemType)el.addEventListener("click",event=>{event.stopPropagation();selectMapItem(itemType,itemId,label,el)});
+ return el;
+}
+function selectMapItem(type,id,label,pin){
+ $(".jalap-map-pin.is-selected").forEach(x=>{x.classList.remove("is-selected");x.setAttribute("aria-pressed","false")});
+ $(".is-map-selected").forEach(x=>x.classList.remove("is-map-selected"));
+ if(pin){pin.classList.add("is-selected");pin.setAttribute("aria-pressed","true")}
+ let target=null,detail="";
+ if(type==="activity"){const item=activeTrip()?.activities.find(x=>x.id===id);target=$(".activity-row").find(row=>row.querySelector('[data-id="'+CSS.escape(id)+'"]'));if(item)detail=(item.category||"Activité")+" · "+(item.date?dateLabel(item.date):"À planifier")+" · "+(item.address||"Adresse à préciser")}
+ else if(type==="stay"){target=$("#trip-accommodation");detail=activeTrip()?.accommodation?.address||"Hébergement"}
+ if(target){target.classList.add("is-map-selected");target.scrollIntoView({behavior:"smooth",block:"nearest"})}
+ const card=$("#map-selection-card");if(card){card.innerHTML="<strong>"+esc(label)+"</strong><span>"+esc(detail)+"</span>"+(type==="activity"?'<button type="button" data-action="activity-detail" data-id="'+esc(id)+'">Ouvrir la fiche ↗</button>':'<button type="button" data-action="edit-accommodation">Modifier</button>');card.hidden=false}
 }
 function addMapMarker(lngLat,el,popupHtml){
  const marker=new maplibregl.Marker({element:el,anchor:"center"}).setLngLat(lngLat);
@@ -889,11 +901,11 @@ function renderMap(t){
  }
  (markers||[]).forEach(m=>m.remove());markers=[];activityMarkerIndex={};mapRouteCoords=[];
 
- if(t.accommodation&&t.accommodation.geo){const g=t.accommodation.geo;addMapMarker([g.lon,g.lat],mapPin("stay",KIND_SVG.stay,"Hébergement"),"<strong>"+esc(t.accommodation.name)+"</strong><br>Hébergement")}
+ if(t.accommodation&&t.accommodation.geo){const g=t.accommodation.geo;addMapMarker([g.lon,g.lat],mapPin("stay",KIND_SVG.stay,t.accommodation.name||"Hébergement","stay",t.id),"<strong>"+esc(t.accommodation.name)+"</strong><br>Hébergement")}
  const dated=[];
  (t.activities||[]).forEach(a=>{
   if(!a.geo)return;
-  const m=addMapMarker([a.geo.lon,a.geo.lat],mapPin("cat-"+categoryKind(a.category)+(a.done?" is-done":""),KIND_SVG[categoryKind(a.category)]||KIND_SVG.other,a.name),"<strong>"+esc(a.name)+"</strong><br>"+esc(a.date?dateLabel(a.date):"À planifier"));
+  const m=addMapMarker([a.geo.lon,a.geo.lat],mapPin("cat-"+categoryKind(a.category)+(a.done?" is-done":""),KIND_SVG[categoryKind(a.category)]||KIND_SVG.other,a.name,"activity",a.id),"<strong>"+esc(a.name)+"</strong><br>"+esc(a.date?dateLabel(a.date):"À planifier"));
   activityMarkerIndex[a.id]=m;
   if(a.date)dated.push({a,lngLat:[a.geo.lon,a.geo.lat]});
  });
@@ -2305,7 +2317,7 @@ const focusAct=acts.find(a=>!a.done&&a.date);
   const off=activityOfficialUrl(a),dest=a.address||a.name+" "+(t.destination||"");
   return row+'<div class="hub-act-detail">'+(a.address?'<p><b>Adresse :</b> '+esc(a.address)+'</p>':"")+(a.description?'<p>'+esc(String(a.description).slice(0,120))+(String(a.description).length>120?"…":"")+'</p>':"")+'<div class="hub-act-links"><a href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest)+'" target="_blank" rel="noopener noreferrer">Itinéraire</a>'+(off?'<a href="'+esc(off.url)+'" target="_blank" rel="noopener noreferrer" class="dark">'+(bs==="to_book"?"Billets":"Infos")+'</a>':"")+'</div></div>'}).join("");
  const act=hubCard("acts","",'📍 Activités','',
-  '<div class="hub-chips"><span>'+acts.length+' activités</span><span>'+planned+' programmées</span><span class="warn">'+(acts.length-planned)+' à planifier</span><span class="ok">'+doneA+' faites</span></div>'+(rows||'<p class="hub-empty">Ton programme est encore vierge.</p>'),"trip-itinerary",acts.length>5?"Voir les "+acts.length:"Voir plus");
+  '<div class="hub-chips"><span>'+acts.length+' activités</span><span>'+planned+' programmées</span><span class="warn">'+(acts.length-planned)+' à planifier</span><span class="ok">'+doneA+' faites</span></div>'+(rows||'<p class="hub-empty">Ton programme est encore vierge.</p>')+'<button class="hub-add-activity" type="button" data-action="add-activity">＋ Ajouter une activité</button>',"trip-itinerary",acts.length>5?"Voir les "+acts.length:"Voir plus");
  /* JALAP */
  const jalap='<article class="hub-card hub-jalap"><span class="hub-tag hub-tag-ai">ASSISTANT IA</span><header class="hub-head"><h4><img src="./assets/jalap.svg" alt="" width="22" height="22"> JALAP</h4><span class="hub-modes" role="group" aria-label="Mode de JALAP">'+["advice","edit","development"].filter(m=>m!=="development"||githubAccessToken()).map(m=>'<button type="button" data-action="jalap-set-mode" data-mode="'+m+'" aria-label="Mode '+JALAP_MODES[m].label+'" title="'+JALAP_MODES[m].label+'" aria-pressed="'+(jalapMode===m?"true":"false")+'" class="'+(jalapMode===m?"is-active":"")+'">'+JALAP_MODES[m].icon+'</button>').join("")+'</span></header><div class="hub-body"><p class="hub-meta">'+esc(JALAP_MODES[jalapMode]?JALAP_MODES[jalapMode].hub:"")+'</p><form id="hub-idea-form" class="hub-ask"><input id="hub-idea-input" type="text" autocomplete="off" placeholder="'+esc(JALAP_MODES[jalapMode]?JALAP_MODES[jalapMode].placeholder:"")+'" aria-label="Écrire à JALAP"><button type="submit" aria-label="Envoyer à JALAP">↗</button></form></div><button type="button" class="hub-more" data-action="open-sheet" data-panel="assistant-panel">Voir plus</button></article>';
  const html='<div class="hub-col hub-col-left">'+stay+ess+trans+'</div><div class="hub-col hub-col-mid">'+jalap+'</div><div class="hub-col hub-col-right">'+weather+act+'</div>';
