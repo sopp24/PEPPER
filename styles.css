@@ -555,3 +555,5 @@ gap:14px;align-items:stretch}
  .weather-current .weather-temp{font-size:38px}
  .weather-day{flex-basis:108px}
 }
+
+.jalap-map-pin.is-selected{filter:invert(1) hue-rotate(180deg);transform:scale(1.16);z-index:20!important;box-shadow:0 0 0 5px rgba(255,255,255,.25),0 0 0 10px rgba(142,206,206,.22)}.jalap-map-pin{transition:filter .18s,transform .18s,box-shadow .18s}.is-map-selected{outline:2px solid #8ecece!important;outline-offset:3px;background:rgba(142,206,206,.09)!important;border-radius:12px;scroll-margin:100px}.hub-add-activity{margin-top:12px;min-height:42px;padding:0 15px;border:1px solid rgba(142,206,206,.5);border-radius:11px;background:rgba(142,206,206,.12);color:#eafafa;font-size:14px;font-weight:650;cursor:pointer}
