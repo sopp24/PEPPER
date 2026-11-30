@@ -1046,7 +1046,7 @@ input,select,textarea{font-size:16px}
 /* PEPPER — navigation mobile par rubriques + itinéraires */
 @media(max-width:760px){
  .desktop-hub-toggle{display:none!important}
- .mobile-route-plus{display:inline-flex!important;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;padding:0;border:1px solid rgba(255,255,255,.2);border-radius:10px;color:#fff;background:rgba(255,255,255,.09);font-size:25px;line-height:1}
+ .mobile-route-plus{display:inline-flex!important;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;padding:0;border:1px solid rgba(255,255,255,.2);border-radius:999px;color:#fff;background:rgba(255,255,255,.09);font-size:18px;line-height:1}
  #hub-cards,#hub-dots{display:none!important}
  .mobile-dock{display:flex;justify-content:flex-start;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:6px 5px calc(6px + env(safe-area-inset-bottom))}
  .mobile-dock::-webkit-scrollbar{display:none}
@@ -1055,6 +1055,7 @@ input,select,textarea{font-size:16px}
  .mobile-dock button small{font-size:9px}
  .mobile-dock button.is-current{color:#fff;background:rgba(139,217,232,.12);border-radius:10px}
  .sheet-close{width:38px;height:38px;font-size:25px;line-height:1}
+ body.map-full .mobile-dock{display:flex!important}
 }
 @media(min-width:761px){.mobile-route-plus{display:none!important}}
 .route-current-label{display:flex!important;flex-direction:row;align-items:center;gap:8px;margin-top:8px;color:#c6cbd0!important;font-size:11px!important;letter-spacing:0!important;text-transform:none!important}
