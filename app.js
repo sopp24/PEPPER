@@ -1140,8 +1140,8 @@ async function prepareRouteLinks(form){
   const to=await geocode(destination);if(!from){const xy=origin.match(/^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/);from=xy?{lat:+xy[1],lon:+xy[2]}:await geocode(origin)}
   if(!from||!to)throw new Error("Adresse de départ ou d’arrivée introuvable.");
   if(mode==="transit"){const url="https://www.google.com/maps/dir/?"+new URLSearchParams({api:"1",origin,destination,travelmode:"transit"});out.innerHTML='<p class="route-ready">Les horaires et perturbations dépendent du réseau local.</p><a class="route-app-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Calculer le trajet en transports en commun ↗</a><small class="field-help">PEPPER n’affiche pas d’horaires théoriques comme du temps réel.</small>';return}
-  const profile=mode==="bicycling"?"cycling":mode==="walking"?"walking":"driving",coords=from.lon+","+from.lat+";"+to.lon+","+to.lat;
-  const response=await fetch("https://router.project-osrm.org/route/v1/"+profile+"/"+coords+"?overview=full&geometries=geojson&steps=true",{signal:AbortSignal.timeout(20000)}),json=await response.json();
+  const routeBase=mode==="bicycling"?"https://routing.openstreetmap.de/routed-bike/route/v1/driving/":mode==="walking"?"https://routing.openstreetmap.de/routed-foot/route/v1/driving/":"https://routing.openstreetmap.de/routed-car/route/v1/driving/",coords=from.lon+","+from.lat+";"+to.lon+","+to.lat;
+  const response=await fetch(routeBase+coords+"?overview=full&geometries=geojson&steps=true",{signal:AbortSignal.timeout(20000)}),json=await response.json();
   if(!response.ok||json.code!=="Ok"||!json.routes?.length)throw new Error("Aucun itinéraire trouvé.");
   const route=json.routes[0];mapRouteCoords=route.geometry.coordinates;
   if(map&&map.getSource("pepper-route"))map.getSource("pepper-route").setData({type:"Feature",geometry:route.geometry,properties:{}});else if(map&&mapStyleReady)addMapOverlays();
