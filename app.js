@@ -1297,7 +1297,7 @@ async function copyRequest(event){
 }
 
 function settingsModal(tab){
- const t=activeTrip(),claude=claudeApiKey(),sess=sbSession();
+ const t=activeTrip(),prov=aiProvider(),sess=sbSession();
  const chip=(on,yes,no)=>'<span class="set-chip '+(on?"on":"off")+'"><i></i>'+(on?yes:no)+'</span>';
  const requested=["account","ai","data"].includes(tab)?tab:"account";
  const tabs=[["account","☁","Compte"],["ai","✦","IA"],["data","▤","Données"]];
@@ -1306,9 +1306,11 @@ function settingsModal(tab){
   +'<section class="settings-panel" data-panel="account"><div class="settings-head"><h3>Compte et synchronisation</h3>'+chip(!!sess,"Connecté","Non connecté")+'</div><p class="settings-lead">Retrouve tes voyages sur tous tes appareils. Tes données restent privées : chaque compte ne peut lire que ses propres voyages.</p><div id="cloud-section" class="settings-card"></div>'
   +'<details class="settings-more"><summary>Comment ça marche ?</summary><p>Chaque modification est d’abord enregistrée sur cet appareil, puis synchronisée avec ton compte Supabase. Les voyages sont fusionnés voyage par voyage et les suppressions sont propagées. La synchronisation reprend au retour sur l’onglet et toutes les 2 minutes.</p></details></section>'
   +'<form id="settings-form" class="settings-form">'
-  +'<section class="settings-panel" data-panel="ai"><div class="settings-head"><h3>JALAP · Intelligence artificielle</h3>'+chip(!!claude,"Clé enregistrée","Pas de clé")+'</div><p class="settings-lead">Une seule clé Claude fait fonctionner JALAP (voyage et développement).</p>'
-  +'<div class="settings-card"><div class="field full"><label>CLÉ API ANTHROPIC</label><input type="password" name="claudeApiKey" value="'+esc(claude)+'" autocomplete="off" placeholder="sk-ant-…"></div><div class="settings-actions"><button type="button" class="small-button" data-action="ai-setup">✦ Assistant de configuration</button><a class="small-button" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Créer une clé ↗</a></div></div>'
-  +'<details class="settings-more"><summary>Confidentialité</summary><p>La clé reste dans le stockage local de ce navigateur. Les demandes de JALAP peuvent être envoyées à Anthropic ; le mode Modification utilise Web Search. Ne transmets rien de sensible. <a href="https://www.anthropic.com/pricing" target="_blank" rel="noopener noreferrer">Tarifs et quotas ↗</a></p></details></section>'
+  +'<section class="settings-panel" data-panel="ai"><div class="settings-head"><h3>JALAP · Intelligence artificielle</h3>'+chip(!!aiKey(),aiLabel()+" prête","Pas de clé")+'</div><p class="settings-lead">Choisis une IA gratuite et colle ta clé : JALAP pourra discuter avec toi et remplir tes activités à ta place.</p>'
+  +'<div class="settings-card" id="ai-provider-box" data-provider="'+prov+'"><div class="field full"><label>FOURNISSEUR D’IA</label><select name="aiProvider">'+AI_PROVIDER_ORDER.map(p=>'<option value="'+p+'" '+(p===prov?"selected":"")+'>'+esc(AI_PROVIDERS[p].label)+' — '+esc(AI_PROVIDERS[p].tag)+'</option>').join("")+'</select></div>'
+  +AI_PROVIDER_ORDER.map(p=>'<div class="ai-key-field" data-for="'+p+'"><div class="field full"><label>CLÉ API '+esc(AI_PROVIDERS[p].label.toUpperCase())+'</label><input type="password" name="key_'+p+'" value="'+esc(aiKeyOf(p))+'" autocomplete="off" placeholder="'+esc(AI_PROVIDERS[p].placeholder)+'"><span class="field-help">'+esc(AI_PROVIDERS[p].note)+' · <a href="'+esc(AI_PROVIDERS[p].keyUrl)+'" target="_blank" rel="noopener noreferrer">Créer une clé ↗</a></span></div><details class="settings-more"><summary>Modèle (avancé)</summary><div class="field full"><input name="model_'+p+'" value="'+esc(aiModelFor(p))+'" autocomplete="off" spellcheck="false"></div></details></div>').join("")
+  +'<div class="settings-actions"><button type="button" class="small-button" data-action="ai-setup">✦ Assistant de configuration</button></div></div>'
+  +'<details class="settings-more"><summary>Confidentialité</summary><p>La clé reste dans le stockage local de ce navigateur. Les demandes de JALAP partent directement vers le fournisseur choisi. Sur un niveau gratuit, il peut limiter le débit ou utiliser les données pour améliorer ses services : ne transmets rien de sensible. Seul Claude (payant) dispose d’une recherche web intégrée ; avec les IA gratuites, l’adresse des lieux est vérifiée avec OpenStreetMap.</p></details></section>'
   +'<div class="settings-save"><button class="secondary-button" type="button" data-action="close-modal">Fermer</button><button class="primary-button" type="submit">Enregistrer</button></div></form>'
   +'<section class="settings-panel" data-panel="data"><div class="settings-head"><h3>Données de cet appareil</h3></div><div class="settings-stats"><div><small>Voyages</small><strong>'+state.trips.length+'</strong></div><div><small>Voyage actif</small><strong>'+esc(t?.destination||"Aucun")+'</strong></div></div>'
   +'<div class="settings-actions"><button class="secondary-button" type="button" data-action="export-json">↓ Exporter une sauvegarde</button><button class="secondary-button" type="button" data-action="import-json">↑ Importer une sauvegarde</button></div>'
@@ -1569,6 +1571,108 @@ async function callClaudeStructured(system,prompt,schema,maxTokens=2200,keyOverr
   return result;
  }catch(error){throw new Error("Claude n'a pas renvoyé un JSON valide. Réessaie avec une demande plus ciblée.")}
 }
+
+/* ===================== Fournisseurs d'IA : gratuits (Groq, Gemini, OpenRouter) ou Claude ===================== */
+const AI_PROVIDER_KEY="pepper-ai-provider-v1";
+const AI_PROVIDERS={
+ groq:{label:"Groq",tag:"Gratuit",note:"Sans carte bancaire · très rapide",keyUrl:"https://console.groq.com/keys",placeholder:"gsk_…",prefix:"gsk_",model:"llama-3.3-70b-versatile",endpoint:"https://api.groq.com/openai/v1/chat/completions",jsonMode:true,storage:"pepper-groq-key-v2",steps:"Connecte-toi à Groq Console (compte gratuit) puis clique sur « Create API Key »."},
+ gemini:{label:"Google Gemini",tag:"Gratuit",note:"Quotas gratuits · clé Google AI Studio",keyUrl:"https://aistudio.google.com/api-keys",placeholder:"AIza…",prefix:"AIza",model:"gemini-2.5-flash",endpoint:"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",jsonMode:false,storage:"pepper-gemini-key-v2",steps:"Connecte-toi avec ton compte Google puis clique sur « Create API Key »."},
+ openrouter:{label:"OpenRouter",tag:"Gratuit",note:"Modèles gratuits (suffixe :free)",keyUrl:"https://openrouter.ai/keys",placeholder:"sk-or-…",prefix:"sk-or-",model:"meta-llama/llama-3.3-70b-instruct:free",endpoint:"https://openrouter.ai/api/v1/chat/completions",jsonMode:false,storage:"pepper-openrouter-key-v1",steps:"Crée un compte gratuit puis une clé sur la page Keys."},
+ claude:{label:"Claude (Anthropic)",tag:"Payant",note:"Recherche web intégrée · crédits API requis",keyUrl:"https://platform.claude.com/settings/keys",placeholder:"sk-ant-…",prefix:"sk-ant-",model:"claude-sonnet-5-5",storage:CLAUDE_API_KEY_KEY,steps:"Crée une clé sur Claude Console et ajoute des crédits au compte API."}
+};
+const AI_PROVIDER_ORDER=["groq","gemini","openrouter","claude"];
+function aiKeyOf(p){if(p==="claude")return claudeApiKey();const c=AI_PROVIDERS[p];return c?String(localStorage.getItem(c.storage)||"").trim():""}
+function aiProvider(){
+ let v="";try{v=localStorage.getItem(AI_PROVIDER_KEY)||""}catch(e){}
+ if(AI_PROVIDERS[v])return v;
+ if(claudeApiKey())return "claude";
+ for(const p of ["groq","gemini","openrouter"])if(aiKeyOf(p))return p;
+ return "groq";
+}
+function aiKey(p){return aiKeyOf(p||aiProvider())}
+function aiModelFor(p){let m="";try{m=String(localStorage.getItem("pepper-ai-model-v1:"+p)||"").trim()}catch(e){}return m||AI_PROVIDERS[p].model}
+function aiLabel(p){return AI_PROVIDERS[p||aiProvider()].label}
+function aiCompactSchema(node){
+ if(Array.isArray(node))return node.map(aiCompactSchema);
+ if(!node||typeof node!=="object")return node;
+ if(Array.isArray(node.anyOf)){
+  const nonNull=node.anyOf.filter(x=>x&&x.type!=="null");
+  if(nonNull.length===1&&node.anyOf.length===2&&typeof nonNull[0].type==="string"){const c=aiCompactSchema({...nonNull[0]});c.type=[nonNull[0].type,"null"];return c}
+ }
+ const out={};for(const [k,v] of Object.entries(node)){if(k==="additionalProperties"||k==="minItems"||k==="maxItems")continue;out[k]=aiCompactSchema(v)}
+ return out;
+}
+function aiExtractJson(text){
+ let t=String(text||"").trim();
+ t=t.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
+ try{return JSON.parse(t)}catch(e){}
+ const a=t.indexOf("{"),b=t.lastIndexOf("}");
+ if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}
+ return null;
+}
+async function callOpenAICompat(provider,system,prompt,schema,maxTokens,key,model){
+ const cfg=AI_PROVIDERS[provider];
+ const sys=String(system||"")+"\n\nFORMAT DE SORTIE : réponds UNIQUEMENT avec un objet JSON valide (aucun texte autour, aucun bloc de code) qui respecte ce schéma JSON :\n"+JSON.stringify(aiCompactSchema(schema))+(lang==="en"?"\nIMPORTANT: write every user-facing text (messages, summaries, labels, reasons) in English.":"");
+ const body={model,messages:[{role:"system",content:sys},{role:"user",content:typeof prompt==="string"?prompt:JSON.stringify(prompt)}],temperature:.3,max_tokens:Math.min(8000,Math.max(1024,Math.ceil(Number(maxTokens)||2200)*2))};
+ if(cfg.jsonMode)body.response_format={type:"json_object"};
+ const response=await fetch(cfg.endpoint,{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+key},body:JSON.stringify(body),signal:AbortSignal.timeout(100000)});
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok){
+  const e0=Array.isArray(payload)?payload[0]:payload;
+  const detail=String(e0?.error?.message||e0?.message||"").trim().slice(0,400),suffix=detail?" "+detail:"",name=cfg.label;
+  const message=response.status===401||response.status===403?name+" a refusé la clé API. Vérifie-la (ou crée-en une nouvelle)."+suffix:
+   response.status===429?"La limite gratuite de "+name+" est atteinte pour le moment. Réessaie dans une minute, ou change de fournisseur dans les réglages."+suffix:
+   response.status===404?"Le modèle « "+model+" » est introuvable chez "+name+". Change-le dans Réglages → IA."+suffix:
+   response.status===400?name+" a refusé la demande (modèle ou format)."+suffix:
+   "L’API "+name+" a répondu avec une erreur ("+response.status+")."+suffix;
+  throw new Error(message);
+ }
+ const text=payload?.choices?.[0]?.message?.content;
+ const result=aiExtractJson(Array.isArray(text)?text.map(x=>x?.text||"").join(""):text);
+ if(!result||typeof result!=="object")throw new Error(cfg.label+" n’a pas renvoyé de réponse exploitable. Réessaie avec une demande plus courte.");
+ return result;
+}
+/* point d'entrée unique pour JALAP : Claude (payant) ou un fournisseur gratuit */
+async function callAIStructured(system,prompt,schema,maxTokens=2200,keyOverride,options={}){
+ const provider=options.provider||aiProvider();
+ if(provider==="claude")return callClaudeStructured(system,prompt,schema,maxTokens,keyOverride,options);
+ const key=keyOverride||aiKey(provider);
+ if(!key)throw new Error("Ajoute ta clé API "+aiLabel(provider)+" dans Réglages → IA.");
+ return callOpenAICompat(provider,system,prompt,schema,maxTokens,key,options.model||aiModelFor(provider));
+}
+
+/* Vérification gratuite de l'adresse d'un lieu avec OpenStreetMap (remplace la recherche web quand elle n'existe pas) */
+async function osmLookupPlace(name,trip){
+ try{
+  const q=name+(trip.destination?", "+trip.destination:"");
+  const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&addressdetails=1&accept-language=fr&q="+encodeURIComponent(q),{signal:AbortSignal.timeout(9000)});
+  if(!r.ok)return null;const rows=await r.json();if(!Array.isArray(rows)||!rows.length)return null;
+  const near=rows.find(x=>!trip.geo||haversineKm({lat:+x.lat,lon:+x.lon},trip.geo)<=80);if(!near)return null;
+  const a=near.address||{},street=[a.house_number,a.road||a.pedestrian||a.footway||a.square].filter(Boolean).join(" "),city=a.city||a.town||a.village||a.municipality||"";
+  const address=[street,[a.postcode,city].filter(Boolean).join(" ")].filter(Boolean).join(", ")||String(near.display_name||"").split(",").slice(0,4).join(",").trim();
+  return {address,geo:{lat:+near.lat,lon:+near.lon,label:near.display_name}};
+ }catch(e){return null}
+}
+async function enrichJalapAdds(operations,trip){
+ for(const op of operations){
+  if(op.action!=="activity_add"||!op.data?.name)continue;
+  const hit=await osmLookupPlace(String(op.data.name),trip);
+  if(hit){op.data.address=hit.address||op.data.address;op.data._geo=hit.geo}
+ }
+}
+/* « ne change rien d'autre » : une demande d'ajout ne produit que des ajouts d'activité */
+function jalapRestrictToIntent(message,operations){
+ if(!Array.isArray(operations))return operations;
+ const editsExisting=/(supprim|retire|enl[eè]v|efface|d[eé]place|d[eé]cale|modifi|chang|remplac|\bmets?\b|passe\b|avance|recule|annule|delete|remove|move)/i.test(String(message||""));
+ return editsExisting?operations:operations.filter(op=>op&&op.action==="activity_add");
+}
+function jalapEditSystem(){
+ const base=JALAP_EDIT_SYSTEM;
+ if(aiProvider()==="claude")return base;
+ const a=base.indexOf("RECHERCHE WEB OBLIGATOIRE"),b=a>=0?base.indexOf("\n",a):-1;
+ const note="PAS DE RECHERCHE WEB : tu travailles avec tes connaissances générales. L'adresse exacte du lieu est vérifiée automatiquement avec OpenStreetMap après ta réponse : donne l'adresse que tu connais avec certitude, sinon le quartier et la ville, sinon null. Remplis quand même une fiche COMPLÈTE avec tes connaissances fiables : name (nom officiel), category, address, duration (durée de visite typique en minutes), description (1 à 2 phrases), highlights (2 à 4 points), priority et bookingStatus. Laisse à null uniquement horaires, tarifs, liens et ce que tu ne sais pas. Ne modifie JAMAIS autre chose que ce qui est demandé : pour « ajoute X », renvoie une seule opération activity_add.";
+ return a>=0&&b>a?base.slice(0,a)+note+base.slice(b):base+"\n"+note;
+}
 async function getGitHubHeadSha(){
  const ref=await githubApi("/repos/"+GITHUB_OWNER+"/"+GITHUB_REPO+"/git/ref/heads/"+encodeURIComponent(GITHUB_BRANCH));
  return ref.object.sha;
@@ -1667,7 +1771,7 @@ async function prepareJalapDevProposal(message,history){
  for(const path of paths)files.push(await readGitHubFileAtRef(path,baseSha));
  const codeContext=buildJalapDevContext(message,files);
  if(codeContext.length>24000)throw new Error("Le contexte sélectionné est trop volumineux pour le quota gratuit Claude. Découpe la demande en changements plus ciblés.");
- const proposal=await callClaudeStructured(JALAP_DEV_SYSTEM,{request:message,history,repository:GITHUB_OWNER+"/"+GITHUB_REPO,branch:GITHUB_BRANCH,files:codeContext},JALAP_DEV_SCHEMA,2000);
+ const proposal=await callAIStructured(JALAP_DEV_SYSTEM,{request:message,history,repository:GITHUB_OWNER+"/"+GITHUB_REPO,branch:GITHUB_BRANCH,files:codeContext},JALAP_DEV_SCHEMA,2000);
  const changes=Array.isArray(proposal.changes)?proposal.changes:[];
  for(const change of changes){
   if(!JALAP_DEV_PATHS.includes(change.path))throw new Error("JALAP a proposé un chemin de fichier interdit.");
@@ -1714,7 +1818,7 @@ function renderJalapMode(){
  const help=$("#jalap-mode-help"),input=$("#idea-input");
  if(help)help.textContent=info.help;
  if(input)input.placeholder=info.placeholder;
- const stateNode=$("#ai-connection-state");if(stateNode)stateNode.textContent=!claudeApiKey()?"Clé Claude à configurer":"Claude Sonnet 5.5 · "+info.state;
+ const stateNode=$("#ai-connection-state");if(stateNode)stateNode.textContent=!aiKey()?"IA à configurer (clé gratuite)":aiLabel()+" · "+info.state;
  const travelPanel=$("#jalap-proposal"),devPanel=$("#jalap-dev-proposal");
  if(travelPanel&&(dev||jalapMode==="advice"))travelPanel.hidden=!jalapPendingProposal||!jalapPendingProposal.length;
  if(devPanel&&!dev)devPanel.hidden=true;
@@ -1797,22 +1901,25 @@ function appendJalapQuick(mode){
 }
 /* mode Modification : JALAP complète la fiche, tu valides l'aperçu */
 async function jalapRunEdit(message,trip,history){
- const data=await callClaudeStructured(JALAP_EDIT_SYSTEM,{message,context:shareContext(trip),history},JALAP_TRAVEL_SCHEMA,3200,undefined,{googleSearch:true,includeSources:true});
+ const data=await callAIStructured(jalapEditSystem(),{message,context:shareContext(trip),history},JALAP_TRAVEL_SCHEMA,3200,undefined,{googleSearch:true,includeSources:true});
  if(activeTrip()?.id!==trip.id)throw new Error("Le voyage actif a changé pendant l'analyse. Relance ta demande depuis le bon voyage.");
  const answer=String(data.message||"Je n'ai pas réussi à formuler une réponse.");
  jalapMessages.push({role:"assistant",content:answer});appendJalapMessage("assistant",answer);appendJalapSources(data.sources||[]);
- jalapPendingProposal=validateJalapProposal(data.operations,trip);jalapPendingTripId=trip.id;
+ jalapPendingProposal=validateJalapProposal(jalapRestrictToIntent(message,data.operations),trip);jalapPendingTripId=trip.id;
+ if(jalapPendingProposal.length)await enrichJalapAdds(jalapPendingProposal,trip);
+ if(activeTrip()?.id!==trip.id)throw new Error("Le voyage actif a changé pendant l'analyse. Relance ta demande depuis le bon voyage.");
  if(data.operations?.length&&!jalapPendingProposal.length){
   appendJalapMessage("assistant","Je n'ai pas pu sécuriser cette modification. Précise le lieu ou la demande et je réessaierai.");
   renderJalapProposal();return;
  }
+ const needGeo=(jalapPendingProposal||[]).some(op=>op.action==="activity_add"&&!(op.data&&op.data._geo));
  if(jalapPendingProposal.length){
   applyJalapProposal();
-  if(activeTrip()?.id===trip.id)geocodeMissingActivities(trip);
+  if(needGeo&&activeTrip()?.id===trip.id)geocodeMissingActivities(trip);
  }else renderJalapProposal();
 }
 async function jalapRunAdvice(message,trip,history){
- const data=await callClaudeStructured(JALAP_ADVICE_SYSTEM,{message,context:shareContext(trip),history},JALAP_ADVICE_SCHEMA,2400);
+ const data=await callAIStructured(JALAP_ADVICE_SYSTEM,{message,context:shareContext(trip),history},JALAP_ADVICE_SCHEMA,2400);
  if(activeTrip()?.id!==trip.id)throw new Error("Le voyage actif a changé pendant l'analyse. Relance ta demande depuis le bon voyage.");
  const answer=String(data.message||"Je n'ai pas réussi à formuler une réponse.");
  jalapMessages.push({role:"assistant",content:answer});appendJalapMessage("assistant",answer);
@@ -1829,7 +1936,7 @@ async function sendJalapMessage(event,forced){
  const input=$("#idea-input"),message=(forced!==undefined?forced:input?.value||"").trim(),trip=activeTrip(),mode=normalizeJalapMode(jalapMode),dev=mode==="development";
  if(!dev&&!trip){toast("Crée ou importe d’abord un voyage pour discuter avec JALAP.","error");return}
  if(!message){input?.focus();return}
- if(!claudeApiKey()){aiSetupModal();return}
+ if(!aiKey()){aiSetupModal();return}
  if(dev&&!githubAccessToken()){toast("Ajoute ton jeton GitHub fine-grained dans Réglages.","error");return}
  jalapMessages.push({role:"user",content:message});appendJalapMessage("user",message);
  if(dev){jalapDevChanges=null;jalapDevOriginalRequest="";jalapDevBaseSha=null;jalapDevBaseFiles=[];renderJalapDevProposal()}
@@ -1851,13 +1958,13 @@ async function sendJalapMessage(event,forced){
 /* clic sur « ＋ nom » dans un conseil : JALAP prépare la fiche complète pour validation */
 async function jalapAddSuggestion(name,btn){
  if(jalapBusy)return;const trip=activeTrip();if(!trip||!name)return;
- if(!claudeApiKey()){aiSetupModal();return}
+ if(!aiKey()){aiSetupModal();return}
  if(btn){btn.disabled=true;btn.classList.add("done")}
  const message="Ajoute « "+name+" » au programme.";
  jalapMessages.push({role:"user",content:message});appendJalapMessage("user",message);
  jalapBusy=true;jalapBusyUI(true,"JALAP prépare la fiche de « "+name+" »…");
  try{await jalapRunEdit(message,trip,jalapMessages.slice(-9,-1))}
- catch(error){appendJalapMessage("assistant",error?.message||"Connexion à Claude impossible.");if(btn){btn.disabled=false;btn.classList.remove("done")}}
+ catch(error){appendJalapMessage("assistant",error?.message||"Connexion à l’IA impossible.");if(btn){btn.disabled=false;btn.classList.remove("done")}}
  finally{jalapBusyUI(false);jalapBusy=false}
 }
 async function commitJalapDevChanges(){
@@ -1895,6 +2002,7 @@ function applyJalapProposal(){
    const fields=jalapCleanData(data,JALAP_ACTIVITY_FIELDS),activity={id:uid(),...fields,done:false,status:"À organiser",createdAt:new Date().toISOString()};
    if(!activity.category)activity.category="Autre";if(!activity.priority)activity.priority="medium";if(!activity.bookingStatus)activity.bookingStatus="unknown";
    activity.bookingRequired=activity.bookingStatus==="to_book"||activity.bookingStatus==="booked"||data.bookingRequired===true;
+   if(data._geo&&Number.isFinite(Number(data._geo.lat))&&Number.isFinite(Number(data._geo.lon)))activity.geo={lat:Number(data._geo.lat),lon:Number(data._geo.lon),label:String(data._geo.label||"")};
    trip.activities.push(activity);applied.push("activité ajoutée");
   }else if(op.action==="activity_update"||op.action==="activity_delete"){
    const activity=trip.activities.find(x=>x.id===op.targetId);if(!activity)continue;
@@ -1958,7 +2066,7 @@ function onAction(event){
  if(n==="go-home"){event.preventDefault();showHome=true;closeSheet();render();window.scrollTo({top:0});return}
  if(n==="toggle-lang"){toggleLang(el);return}if(n==="toggle-picker"){togglePicker(el);return}if(n==="pick-trip"){state.activeTripId=id;showHome=false;weatherData=null;save({skipRemote:true,skipTouch:true});render();window.scrollTo({top:0});return}
  if(n==="open-sheet"){openSheet(el.dataset.panel);return}if(n==="close-sheet"){if(event.target===el||el.matches("button"))closeSheet();return}
- if(n==="ai-setup"){aiSetupModal();return}if(n==="ai-test"){aiSetupTest();return}if(n==="ai-remove-key"){aiSetupRemove();return}if(n==="ai-toggle-key"){const i=$("#ai-key-input");if(i){i.type=i.type==="password"?"text":"password";el.textContent=i.type==="password"?"Afficher":"Masquer"}return}
+ if(n==="ai-setup"){aiSetupModal();return}if(n==="ai-provider"){aiSetupModal(el.dataset.provider);return}if(n==="ai-test"){aiSetupTest();return}if(n==="ai-remove-key"){aiSetupRemove(el.dataset.provider);return}if(n==="ai-toggle-key"){const i=$("#ai-key-input");if(i){i.type=i.type==="password"?"text":"password";el.textContent=i.type==="password"?"Afficher":"Masquer"}return}
  if(n==="settings"){settingsModal();return}if(n==="import-json"){importModal();return}
  if(n==="create-trip"){tripForm(null);return}if(n==="edit-trip"){tripForm(activeTrip());return}
  if(n==="edit-accommodation"){stayForm();return}if(n==="add-transport"){transportForm(null);return}
@@ -1970,6 +2078,7 @@ function onAction(event){
 }
 document.addEventListener("click",onAction);
 document.addEventListener("change",e=>{
+ if(e.target.name==="aiProvider"){const box=$("#ai-provider-box");if(box)box.dataset.provider=e.target.value}
  if(e.target.id==="trip-switcher"){state.activeTripId=e.target.value;weatherData=null;weatherError="";save();render()}
  if(e.target.matches('[data-action="toggle-activity"]'))markActivity(e);
 });
@@ -1979,7 +2088,9 @@ document.addEventListener("input",e=>{
 document.addEventListener("submit",e=>{
  const f=e.target,fid=f.getAttribute?f.getAttribute("id"):"";
  if(fid==="account-form"){accountFormSubmit(e);return}
- if(fid==="settings-form"){e.preventDefault();const data=new FormData(f),key=String(data.get("claudeApiKey")||"").trim();if(key)localStorage.setItem(CLAUDE_API_KEY_KEY,key);else localStorage.removeItem(CLAUDE_API_KEY_KEY);localStorage.removeItem(API_BASE_KEY);localStorage.removeItem(API_TOKEN_KEY);closeModal();toast("Clé Claude enregistrée localement.")}
+ if(fid==="settings-form"){e.preventDefault();const data=new FormData(f),prov=String(data.get("aiProvider")||"");if(AI_PROVIDERS[prov])localStorage.setItem(AI_PROVIDER_KEY,prov);
+  for(const p of AI_PROVIDER_ORDER){const k=String(data.get("key_"+p)||"").trim();if(k)localStorage.setItem(AI_PROVIDERS[p].storage,k);else{localStorage.removeItem(AI_PROVIDERS[p].storage);if(p==="claude")localStorage.removeItem(LEGACY_CLAUDE_API_KEY_KEY)}const m=String(data.get("model_"+p)||"").trim();if(m&&m!==AI_PROVIDERS[p].model)localStorage.setItem("pepper-ai-model-v1:"+p,m);else localStorage.removeItem("pepper-ai-model-v1:"+p)}
+  localStorage.removeItem(API_BASE_KEY);localStorage.removeItem(API_TOKEN_KEY);closeModal();renderJalapMode();const tr=activeTrip();if(tr)renderHub(tr);toast(aiKey()?"IA enregistrée : "+aiLabel()+".":"Réglages enregistrés. Il manque encore une clé pour "+aiLabel()+".")}
  if(fid==="route-planner-form"){e.preventDefault();prepareRouteLinks(f)}
  if(fid==="import-form"){e.preventDefault();importBackup(f)}
  if(fid==="trip-form"){e.preventDefault();saveTripForm(f)}
@@ -2335,39 +2446,44 @@ const focusAct=acts.find(a=>!a.done&&a.date);
 }
 document.addEventListener("submit",e=>{
  if(e.target.id!=="hub-idea-form")return;e.preventDefault();
- const v=$("#hub-idea-input").value.trim();if(!claudeApiKey()){aiSetupModal();return}openSheet("assistant-panel");
+ const v=$("#hub-idea-input").value.trim();if(!aiKey()){aiSetupModal();return}openSheet("assistant-panel");
  if(v){setTimeout(()=>{const ta=$("#idea-input");if(ta){ta.value=v;$("#hub-idea-input")&&($("#hub-idea-input").value="");$("#idea-form").requestSubmit()}},340)}
 });
 
 
 /* --- assistant de configuration de l'IA (clé Claude) --- */
 const AI_VERIFIED_KEY="pepper-claude-verified-at-v1";
-function aiSetupModal(){
- const has=!!claudeApiKey(),verified=localStorage.getItem(AI_VERIFIED_KEY);
- const body='<ol class="ai-steps"><li><span class="ai-step-n">1</span><div><strong>Crée ta clé API Anthropic</strong><p>Connecte-toi à Claude Console et crée une clé sur la page API Keys. L’API est facturée séparément de l’abonnement Claude : ajoute des crédits ou un moyen de paiement au compte API.</p><a class="small-button" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Ouvrir Claude Console ↗</a></div></li><li><span class="ai-step-n">2</span><div><strong>Colle ta clé ici</strong><p>Elle commence généralement par <code>sk-ant-</code>. Elle est conservée dans ce navigateur et n’est pas publiée sur GitHub.</p><div class="ai-key-row"><input id="ai-key-input" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" value="'+esc(claudeApiKey())+'"><button type="button" class="small-button" data-action="ai-toggle-key">Afficher</button></div><p id="ai-key-hint" class="ai-hint"></p></div></li><li><span class="ai-step-n">3</span><div><strong>Teste la connexion</strong><p>PEPPER envoie une petite demande à Claude Sonnet 5.5. La clé n’est enregistrée que si le test réussit.</p><div class="ai-actions"><button type="button" class="primary-button" data-action="ai-test">Tester et enregistrer</button>'+(has?'<button type="button" class="secondary-button" data-action="ai-remove-key">Supprimer la clé</button>':"")+'</div><div id="ai-result" class="ai-result" role="status" aria-live="polite">'+(has&&verified?'<span class="ok">✓ Clé enregistrée · dernier test réussi le '+esc(new Intl.DateTimeFormat(LOCALE(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(verified)))+'</span>':"")+'</div></div></li></ol><p class="ai-privacy">La clé est stockée localement dans ce navigateur. Les requêtes partent directement vers Anthropic : elle est donc accessible depuis les outils du navigateur. N’utilise pas cette option sur un appareil partagé. Le mode Modification utilise Web Search, facturé en plus des tokens.</p>';
- openModal("Configurer JALAP","Claude Sonnet 5.5 · clé API Anthropic",body);
+function aiSetupModal(provider){
+ const p=AI_PROVIDERS[provider]?provider:aiProvider(),cfg=AI_PROVIDERS[p],has=!!aiKey(p),verified=localStorage.getItem(AI_VERIFIED_KEY+":"+p);
+ const body='<div class="ai-providers" role="group" aria-label="Fournisseur d’IA">'+AI_PROVIDER_ORDER.map(x=>'<button type="button" class="ai-pill'+(x===p?" is-on":"")+'" data-action="ai-provider" data-provider="'+x+'" aria-pressed="'+(x===p)+'"><b>'+esc(AI_PROVIDERS[x].label)+'</b><small>'+esc(AI_PROVIDERS[x].tag)+'</small></button>').join("")+'</div>'
+  +'<ol class="ai-steps"><li><span class="ai-step-n">1</span><div><strong>Crée ta clé '+(cfg.tag==="Gratuit"?"gratuite":"API")+' '+esc(cfg.label)+'</strong><p>'+esc(cfg.steps)+' '+esc(cfg.note)+'.</p><a class="small-button" href="'+esc(cfg.keyUrl)+'" target="_blank" rel="noopener noreferrer">Ouvrir '+esc(cfg.label)+' ↗</a></div></li>'
+  +'<li><span class="ai-step-n">2</span><div><strong>Colle ta clé ici</strong><p>Elle commence généralement par <code>'+esc(cfg.prefix)+'</code>. Elle est conservée dans ce navigateur et n’est jamais publiée.</p><div class="ai-key-row"><input id="ai-key-input" data-provider="'+p+'" type="password" autocomplete="off" spellcheck="false" placeholder="'+esc(cfg.placeholder)+'" value="'+esc(aiKey(p))+'"><button type="button" class="small-button" data-action="ai-toggle-key">Afficher</button></div><p id="ai-key-hint" class="ai-hint"></p></div></li>'
+  +'<li><span class="ai-step-n">3</span><div><strong>Teste la connexion</strong><p>PEPPER envoie une toute petite demande à '+esc(cfg.label)+'. La clé n’est enregistrée que si le test réussit, et '+esc(cfg.label)+' devient l’IA de JALAP.</p><div class="ai-actions"><button type="button" class="primary-button" data-action="ai-test">Tester et enregistrer</button>'+(has?'<button type="button" class="secondary-button" data-action="ai-remove-key" data-provider="'+p+'">Supprimer la clé</button>':"")+'</div><div id="ai-result" class="ai-result" role="status" aria-live="polite">'+(has&&verified?'<span class="ok">✓ Clé enregistrée · dernier test réussi le '+esc(new Intl.DateTimeFormat(LOCALE(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(verified)))+'</span>':"")+'</div></div></li></ol>'
+  +'<p class="ai-privacy">'+(cfg.tag==="Gratuit"?"Niveau gratuit : le fournisseur peut limiter le débit et, selon ses conditions, utiliser les données pour améliorer ses services. Ne transmets rien de sensible. ":"")+'La clé reste dans ce navigateur et les requêtes partent directement vers '+esc(cfg.label)+' : n’utilise pas cette option sur un appareil partagé.'+(p==="claude"?" Le mode Modification utilise Web Search, facturé en plus des tokens.":"")+'</p>';
+ openModal("Configurer JALAP","Choisis une IA — les trois premières sont gratuites",body);
  const input=$("#ai-key-input");
- const hint=()=>{const v=input.value.trim(),h=$("#ai-key-hint");if(!h)return;h.textContent=!v?"":v.startsWith("sk-ant-")?"Le format de la clé semble correct.":"Vérifie que tu as copié une clé API Anthropic depuis Claude Console.";h.dataset.state=!v?"":v.startsWith("sk-ant-")?"ok":"warn"};
+ const hint=()=>{const v=input.value.trim(),h=$("#ai-key-hint");if(!h)return;const ok=v.startsWith(cfg.prefix);h.textContent=!v?"":ok?"Le format de la clé semble correct.":"Ce format ne ressemble pas à une clé "+cfg.label+" (elle commence par "+cfg.prefix+"). Tu peux quand même tester.";h.dataset.state=!v?"":ok?"ok":"warn"};
  input.addEventListener("input",hint);input.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();aiSetupTest()}});hint();
 }
 async function aiSetupTest(){
  const input=$("#ai-key-input"),out=$("#ai-result"),btn=$('[data-action="ai-test"]');if(!input||!out)return;
- const key=input.value.trim().replace(/\s+/g,"");
- if(!key){out.innerHTML='<span class="bad">Colle d’abord ta clé API Anthropic.</span>';input.focus();return}
- btn.disabled=true;btn.textContent="Test en cours…";out.innerHTML='<span class="loading-spinner"></span> Connexion à Claude…';
+ const p=input.dataset.provider||aiProvider(),cfg=AI_PROVIDERS[p],key=input.value.trim().replace(/\s+/g,"");
+ if(!key){out.innerHTML='<span class="bad">Colle d’abord ta clé API '+esc(cfg.label)+'.</span>';input.focus();return}
+ btn.disabled=true;btn.textContent="Test en cours…";out.innerHTML='<span class="loading-spinner"></span> Connexion à '+esc(cfg.label)+'…';
  try{
-  const result=await callClaudeStructured("Tu es un test de connexion. Réponds uniquement avec le JSON demandé.","Réponds avec {\"ok\":true}.",{type:"object",properties:{ok:{type:"boolean"}},required:["ok"],additionalProperties:false},200,key);
-  if(!result||result.ok!==true)throw new Error("Réponse inattendue de Claude.");
-  localStorage.setItem(CLAUDE_API_KEY_KEY,key);localStorage.removeItem(LEGACY_CLAUDE_API_KEY_KEY);localStorage.setItem(AI_VERIFIED_KEY,new Date().toISOString());
-  out.innerHTML='<span class="ok">✓ Connexion réussie. JALAP est prêt.</span>';btn.textContent="Terminer";btn.disabled=false;btn.dataset.action="close-modal";
-  if($("#ai-connection-state"))renderJalapMode();toast("JALAP est connecté à Claude Sonnet 5.5.");
+  const result=await callAIStructured("Tu es un test de connexion. Réponds uniquement avec le JSON demandé.","Réponds avec {\"ok\":true}.",{type:"object",properties:{ok:{type:"boolean"}},required:["ok"],additionalProperties:false},200,key,{provider:p});
+  if(!result||result.ok!==true)throw new Error("Réponse inattendue de "+cfg.label+".");
+  localStorage.setItem(cfg.storage,key);if(p==="claude")localStorage.removeItem(LEGACY_CLAUDE_API_KEY_KEY);
+  localStorage.setItem(AI_PROVIDER_KEY,p);localStorage.setItem(AI_VERIFIED_KEY+":"+p,new Date().toISOString());
+  out.innerHTML='<span class="ok">✓ Connexion réussie. JALAP utilise maintenant '+esc(cfg.label)+'.</span>';btn.textContent="Terminer";btn.disabled=false;btn.dataset.action="close-modal";
+  renderJalapMode();const t=activeTrip();if(t)renderHub(t);toast("JALAP est connecté à "+cfg.label+".");
  }catch(error){
   const offline=error instanceof TypeError||!navigator.onLine;
-  out.innerHTML='<span class="bad">✕ '+esc(offline?"Impossible de joindre Anthropic. Vérifie ta connexion Internet puis réessaie.":error.name==="TimeoutError"?"Claude met trop de temps à répondre. Réessaie dans un instant.":error.message)+'</span>';
+  out.innerHTML='<span class="bad">✕ '+esc(offline?"Impossible de joindre "+cfg.label+" (connexion ou blocage du navigateur). Vérifie ta connexion Internet puis réessaie.":error.name==="TimeoutError"?cfg.label+" met trop de temps à répondre. Réessaie dans un instant.":error.message)+'</span>';
   btn.disabled=false;btn.textContent="Réessayer";
  }
 }
-function aiSetupRemove(){localStorage.removeItem(CLAUDE_API_KEY_KEY);localStorage.removeItem(LEGACY_CLAUDE_API_KEY_KEY);localStorage.removeItem(AI_VERIFIED_KEY);closeModal();renderJalapMode();toast("Clé Anthropic supprimée de ce navigateur.")}
+function aiSetupRemove(p){p=AI_PROVIDERS[p]?p:aiProvider();localStorage.removeItem(AI_PROVIDERS[p].storage);if(p==="claude")localStorage.removeItem(LEGACY_CLAUDE_API_KEY_KEY);localStorage.removeItem(AI_VERIFIED_KEY+":"+p);closeModal();renderJalapMode();toast("Clé "+AI_PROVIDERS[p].label+" supprimée de ce navigateur.")}
 /* --- langue : français / English (dictionnaire chargé à la demande) --- */
 let lang=(()=>{try{return localStorage.getItem("pepper-lang-v1")==="en"?"en":"fr"}catch(e){return "fr"}})();
 function LOCALE(){return lang==="en"?"en-GB":"fr-FR"}

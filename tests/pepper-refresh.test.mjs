@@ -26,7 +26,9 @@ test("JALAP utilise l’API Anthropic et une clé saisie dans PEPPER", () => {
   assert.match(app, /anthropic-dangerous-direct-browser-access/);
   assert.match(app, /output_config:\{format:\{type:"json_schema"/);
   assert.match(app, /web_search_20250305/);
-  assert.match(app, /name="claudeApiKey"/);
+  assert.match(app, /name="key_'\+p\+'"/);
+  assert.match(app, /api\.groq\.com\/openai\/v1\/chat\/completions/);
+  assert.match(app, /function callAIStructured/);
   assert.match(app, /platform\.claude\.com\/settings\/keys/);
   assert.doesNotMatch(app, /callGeminiStructured|GEMINI_API_KEY_KEY/);
 });

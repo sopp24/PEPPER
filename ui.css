@@ -1120,3 +1120,15 @@ input,select,textarea{font-size:16px}
 @keyframes pepper-weather-refresh-spin{to{transform:rotate(360deg)}}
 .hub-weather-stamp{display:block!important;margin-top:4px;color:#a8a4a4;font-size:9px;line-height:1.4}
 @media(min-width:1100px) and (max-height:820px){.hub-weather-stamp{display:block!important}}
+
+/* choix du fournisseur d'IA */
+#ai-provider-box .ai-key-field{display:none;flex-direction:column;gap:8px}
+#ai-provider-box[data-provider="groq"] .ai-key-field[data-for="groq"],
+#ai-provider-box[data-provider="gemini"] .ai-key-field[data-for="gemini"],
+#ai-provider-box[data-provider="openrouter"] .ai-key-field[data-for="openrouter"],
+#ai-provider-box[data-provider="claude"] .ai-key-field[data-for="claude"]{display:flex}
+.ai-providers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+.ai-pill{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.04);color:#e6e2df;text-align:left}
+.ai-pill b{font-size:13px}.ai-pill small{font-size:11px;color:#a9d68a}
+.ai-pill[data-provider="claude"] small{color:#f2c29b}
+.ai-pill.is-on{border-color:rgba(242,166,111,.6);background:rgba(242,166,111,.1)}
