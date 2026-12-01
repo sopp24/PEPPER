@@ -1,9 +1,10 @@
-const CACHE = "pepper-static-v52";
+const CACHE = "pepper-static-v53";
 const CORE = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./sopp-gate.js",
   "./ui.css",
   "./assets/apple-touch-icon.png",
   "./assets/favicon.ico",
