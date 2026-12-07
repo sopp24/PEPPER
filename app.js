@@ -118,10 +118,11 @@ function openPepperDatabase(){
  if(!("indexedDB" in window))return Promise.resolve(null);
  if(pepperDbPromise)return pepperDbPromise;
  pepperDbPromise=new Promise((resolve,reject)=>{
-  const request=indexedDB.open("pepper-private-store",1);
+  const request=indexedDB.open("pepper-private-store",2);
   request.onupgradeneeded=()=>{
    const db=request.result;
    if(!db.objectStoreNames.contains("snapshots"))db.createObjectStore("snapshots");
+   if(!db.objectStoreNames.contains("files"))db.createObjectStore("files");
   };
   request.onsuccess=()=>resolve(request.result);
   request.onerror=()=>reject(request.error||new Error("IndexedDB indisponible"));
@@ -1187,7 +1188,7 @@ function detailModal(id){
  const bookingAction=official?'<a class="booking-open-link" href="'+esc(official.url)+'" target="_blank" rel="noopener noreferrer">'+esc(official.label)+'</a>':'<button class="secondary-button" type="button" data-action="edit-activity" data-id="'+esc(a.id)+'">Ajouter un lien officiel</button>';
  const canConfirm=bookingState==="to_book"||a.bookingRequired||!!a.bookingUrl;
  const reservationConfirm=bookingState==="booked"?'<div class="booking-confirmed"><span>✓</span> Réservation confirmée dans PEPPER</div>':bookingState==="not_required"?'<div class="booking-confirmed">Aucune réservation nécessaire pour cette activité</div>':canConfirm?'<button class="booking-confirm-button" type="button" data-action="mark-activity-booked" data-id="'+esc(a.id)+'">J’ai terminé la réservation</button>':'<div class="booking-note-inline">Confirme auprès de l’établissement si une réservation est utile avant de te déplacer.</div>';
- openModal("Détail de l’étape","Informations pratiques, lien officiel et suivi de réservation.",'<div class="detail-hero"><h3>'+esc(a.name)+'</h3><p>'+esc(a.description||resource?.note||"Aucune description disponible.")+'</p></div><div class="detail-grid"><div class="detail-item"><small>Date / heure</small><strong>'+esc(a.date?dateLabel(a.date):"À planifier")+' · '+esc(a.startTime||"Libre")+'</strong></div><div class="detail-item"><small>Durée</small><strong>'+esc(a.duration?a.duration+" min":"À confirmer")+'</strong></div><div class="detail-item"><small>Prix estimé</small><strong>'+esc(a.price!=null?money(a.price,t.currency):"À confirmer")+'</strong></div><div class="detail-item"><small>Priorité</small><strong>'+esc(a.priority==="must"?"Incontournable":a.priority==="low"?"Optionnel":"À évaluer")+'</strong></div><div class="detail-item"><small>Réservation</small><strong>'+esc(bookingLabel)+'</strong></div><div class="detail-item"><small>Avancement</small><strong>'+(a.done?"Faite ✓":"À faire")+'</strong></div></div><div class="booking-actions">'+bookingAction+reservationConfirm+'</div>'+(official?.note?'<p class="booking-note">'+esc(official.note)+'</p>':"")+'<p class="booking-note">Le paiement et la confirmation se font sur le site ou auprès du prestataire. PEPPER ne réalise pas lui-même la réservation.</p>'+(bullets?'<div class="detail-section"><h4>À retenir</h4><ul>'+bullets+'</ul></div>':"")+(sources?'<div class="detail-section"><h4>Sources consultées</h4><ul>'+sources+'</ul></div>':"")+'<div class="detail-section"><h4>Localisation</h4><p>'+esc(a.address||"Adresse à préciser")+'</p><a class="text-button" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((a.address||a.name)+" "+t.destination)+'" target="_blank" rel="noopener noreferrer">Ouvrir dans Maps ↗</a></div><div class="modal-actions"><button class="secondary-button" type="button" data-action="delete-activity" data-id="'+esc(a.id)+'">Supprimer</button><button class="secondary-button" type="button" data-action="edit-activity" data-id="'+esc(a.id)+'">Modifier</button><button class="primary-button" type="button" data-action="close-modal">Terminé</button></div>');
+ openModal("Détail de l’étape","Informations pratiques, lien officiel et suivi de réservation.",'<div class="detail-hero"><h3>'+esc(a.name)+'</h3><p>'+esc(a.description||resource?.note||"Aucune description disponible.")+'</p></div><div class="detail-grid"><div class="detail-item"><small>Date / heure</small><strong>'+esc(a.date?dateLabel(a.date):"À planifier")+' · '+esc(a.startTime||"Libre")+'</strong></div><div class="detail-item"><small>Durée</small><strong>'+esc(a.duration?a.duration+" min":"À confirmer")+'</strong></div><div class="detail-item"><small>Prix estimé</small><strong>'+esc(a.price!=null?money(a.price,t.currency):"À confirmer")+'</strong></div><div class="detail-item"><small>Priorité</small><strong>'+esc(a.priority==="must"?"Incontournable":a.priority==="low"?"Optionnel":"À évaluer")+'</strong></div><div class="detail-item"><small>Réservation</small><strong>'+esc(bookingLabel)+'</strong></div><div class="detail-item"><small>Avancement</small><strong>'+(a.done?"Faite ✓":"À faire")+'</strong></div></div><div class="booking-actions">'+bookingAction+reservationConfirm+'</div>'+(official?.note?'<p class="booking-note">'+esc(official.note)+'</p>':"")+'<p class="booking-note">Le paiement et la confirmation se font sur le site ou auprès du prestataire. PEPPER ne réalise pas lui-même la réservation.</p>'+(bullets?'<div class="detail-section"><h4>À retenir</h4><ul>'+bullets+'</ul></div>':"")+((a.tickets||[]).length?'<div class="detail-section ticket-section"><h4>Billets</h4><div class="ticket-list">'+a.tickets.map(k=>'<button type="button" class="ticket-link" data-action="open-ticket" data-id="'+esc(a.id)+'" data-ticket="'+esc(k.id)+'">🎟 '+esc(k.label||k.name)+' <i>Ouvrir ↗</i></button>').join("")+'</div><p class="booking-note">Les billets restent enregistrés sur cet appareil uniquement (ni synchronisés, ni envoyés à GitHub). Augmente la luminosité avant de scanner.</p></div>':"")+(sources?'<div class="detail-section"><h4>Sources consultées</h4><ul>'+sources+'</ul></div>':"")+'<div class="detail-section"><h4>Localisation</h4><p>'+esc(a.address||"Adresse à préciser")+'</p><a class="text-button" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((a.address||a.name)+" "+t.destination)+'" target="_blank" rel="noopener noreferrer">Ouvrir dans Maps ↗</a></div><div class="modal-actions"><button class="secondary-button" type="button" data-action="delete-activity" data-id="'+esc(a.id)+'">Supprimer</button><button class="secondary-button" type="button" data-action="edit-activity" data-id="'+esc(a.id)+'">Modifier</button><button class="primary-button" type="button" data-action="close-modal">Terminé</button></div>');
 }
 function saveTripForm(form){
  const d=Object.fromEntries(new FormData(form).entries());if(d.startDate&&d.endDate&&d.endDate<d.startDate){toast("La date de retour doit suivre celle de départ.","error");return}
@@ -1214,7 +1215,77 @@ async function addActivity(form){
  save();closeModal();render();toast(existing?"Activité modifiée.":"Activité ajoutée au programme.");
  if(a.address&&!a.geo)try{const g=await geocode(a.address+", "+t.destination);if(g){a.geo=g;save();renderMap(t);renderActivities(t)}}catch(e){}
 }
-function deleteActivity(id){const t=activeTrip();t.activities=t.activities.filter(a=>a.id!==id);save();closeModal();render();toast("Activité supprimée.")}
+function deleteActivity(id){const t=activeTrip(),gone=t.activities.find(a=>a.id===id);t.activities=t.activities.filter(a=>a.id!==id);if(gone?.tickets?.length)deleteTicketFiles(gone.tickets.map(x=>x.id));save();closeModal();render();toast("Activité supprimée.")}
+/* Billets : les fichiers (PDF, images) restent dans la base locale de l'appareil (IndexedDB), jamais dans l'état synchronisé ni sur GitHub. */
+const TICKET_MAX=8*1024*1024;
+const TICKET_TYPES=["application/pdf","image/png","image/jpeg","image/webp"];
+async function putTicketFile(id,blob,meta){
+ const db=await openPepperDatabase();if(!db)throw new Error("Le stockage local est indisponible sur ce navigateur.");
+ await new Promise((resolve,reject)=>{const tx=db.transaction("files","readwrite");tx.objectStore("files").put({blob,name:meta.name,type:meta.type,savedAt:new Date().toISOString()},id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("Écriture du billet impossible"));tx.onabort=()=>reject(tx.error||new Error("Écriture du billet annulée"))});
+}
+async function getTicketFile(id){
+ const db=await openPepperDatabase();if(!db)return null;
+ return new Promise((resolve,reject)=>{const request=db.transaction("files","readonly").objectStore("files").get(id);request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error)});
+}
+async function deleteTicketFiles(ids){
+ try{const db=await openPepperDatabase();if(!db)return;const tx=db.transaction("files","readwrite");for(const id of ids)tx.objectStore("files").delete(id)}catch(error){}
+}
+function base64ToBlob(data,type){
+ const bin=atob(String(data).replace(/^data:[^,]*,/,"").replace(/\s/g,"")),bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ if(type==="application/pdf"&&String.fromCharCode(...bytes.slice(0,4))!=="%PDF")throw new Error("Un billet PDF est invalide.");
+ return new Blob([bytes],{type});
+}
+async function openTicket(activityId,ticketId,el){
+ const activity=activeTrip()?.activities.find(x=>x.id===activityId),meta=activity?.tickets?.find(x=>x.id===ticketId);if(!meta)return;
+ let rec=null;try{rec=await getTicketFile(ticketId)}catch(error){}
+ if(!rec||!rec.blob){toast("Ce billet n’est pas sur cet appareil : réimporte le fichier JSON ici (Activités → Importer).","error");return}
+ const url=URL.createObjectURL(rec.blob);setTimeout(()=>URL.revokeObjectURL(url),10*60*1000);
+ if(window.open(url,"_blank"))return;
+ // Fenêtre bloquée par le navigateur : on la remplace par un vrai lien à toucher.
+ const a=document.createElement("a");a.className=el.className;a.href=url;a.target="_blank";a.rel="noopener";a.textContent="Toucher pour ouvrir "+(meta.label||meta.name)+" ↗";el.replaceWith(a);
+}
+async function importActivitiesFile(file){
+ const trip=activeTrip();if(!trip){toast("Ouvre d’abord un voyage.","error");return}
+ if(!file)return;if(file.size>25*1024*1024){toast("Le fichier dépasse la limite de 25 Mo.","error");return}
+ try{
+  const parsed=JSON.parse(await file.text());
+  const list=Array.isArray(parsed)?parsed:Array.isArray(parsed?.activities)?parsed.activities:Array.isArray(parsed?.trips)?parsed.trips.flatMap(x=>Array.isArray(x?.activities)?x.activities:[]):[];
+  if(!list.length)throw new Error("Ce fichier ne contient aucune activité.");
+  const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(),num=v=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))?null:Number(v),str=(v,n)=>String(v==null?"":v).slice(0,n);
+  const CATS=["Culture","Architecture","Nature","Restaurant","Sortie","Shopping","Transport","Autre"],BOOK=["unknown","to_book","booked","not_required"];
+  let added=0,replaced=0,skipped=0,files=0;
+  for(const raw of list){
+   if(!raw||typeof raw!=="object"||!String(raw.name||"").trim())continue;
+   const name=str(raw.name,160).trim(),replaces=new Set((Array.isArray(raw.replaces)?raw.replaces:[]).map(norm)),key=str(raw.importKey,60),old=trip.activities.filter(a=>replaces.has(norm(a.name))&&!(key&&a.importKey===key));
+   if(!old.length&&trip.activities.some(a=>norm(a.name)===norm(name))){skipped++;continue}
+   const tickets=[];
+   for(const k of (Array.isArray(raw.tickets)?raw.tickets.slice(0,10):[])){
+    if(!k||typeof k.data!=="string"||!TICKET_TYPES.includes(k.type))continue;
+    const blob=base64ToBlob(k.data,k.type),id=uid();
+    if(blob.size>TICKET_MAX)throw new Error("Un billet dépasse 8 Mo.");
+    await putTicketFile(id,blob,{name:str(k.name||"billet",120),type:k.type});
+    tickets.push({id,name:str(k.name||"billet",120),label:str(k.label||k.name||"Billet",120),type:k.type,size:blob.size});files++;
+   }
+   const bookingStatus=BOOK.includes(raw.bookingStatus)?raw.bookingStatus:"unknown",g=raw.geo,a={
+    id:uid(),name,category:CATS.includes(raw.category)?raw.category:"Autre",
+    date:/^\d{4}-\d{2}-\d{2}$/.test(raw.date||"")?raw.date:"",startTime:/^\d{2}:\d{2}$/.test(raw.startTime||"")?raw.startTime:"",
+    duration:num(raw.duration),address:str(raw.address,300),description:str(raw.description,3000),price:num(raw.price),
+    bookingStatus,bookingRequired:bookingStatus==="to_book"||bookingStatus==="booked",priority:["must","medium","low"].includes(raw.priority)?raw.priority:"medium",
+    bookingUrl:safeBookingUrl(raw.bookingUrl),highlights:(Array.isArray(raw.highlights)?raw.highlights:[]).slice(0,12).map(x=>str(x,200)).filter(Boolean),
+    done:false,status:"À organiser",createdAt:new Date().toISOString()
+   };
+   if(g&&Number.isFinite(Number(g.lat))&&Number.isFinite(Number(g.lon)))a.geo={lat:Number(g.lat),lon:Number(g.lon),label:str(g.label,160)};
+   if(tickets.length)a.tickets=tickets;
+   if(key)a.importKey=key;
+   if(old.length){const oldIds=old.flatMap(x=>(x.tickets||[]).map(y=>y.id));trip.activities=trip.activities.filter(x=>!old.includes(x));if(oldIds.length)deleteTicketFiles(oldIds);replaced++}else added++;
+   trip.activities.push(a);
+  }
+  if(!added&&!replaced){toast("Rien de nouveau : ces activités sont déjà dans le voyage.");return}
+  save();render();
+  toast((added?added+" activité(s) ajoutée(s)":"")+(added&&replaced?", ":"")+(replaced?replaced+" mise(s) à jour":"")+(files?" · "+files+" billet(s) enregistré(s) sur cet appareil":"")+".");
+ }catch(error){toast(error.message||"Fichier JSON invalide.","error")}
+}
 function deleteTransport(id){const t=activeTrip();t.transport=t.transport.filter(a=>a.id!==id);save();render();toast("Trajet supprimé.")}
 function deleteTrip(id,confirmed=false){
  const t=state.trips.find(x=>x.id===id);if(!t)return;
@@ -2082,7 +2153,7 @@ function onAction(event){
  if(n==="toggle-lang"){toggleLang(el);return}if(n==="toggle-picker"){togglePicker(el);return}if(n==="pick-trip"){state.activeTripId=id;showHome=false;weatherData=null;save({skipRemote:true,skipTouch:true});render();window.scrollTo({top:0});return}
  if(n==="open-sheet"){openSheet(el.dataset.panel);return}if(n==="close-sheet"){if(event.target===el||el.matches("button"))closeSheet();return}
  if(n==="ai-setup"){aiSetupModal();return}if(n==="ai-provider"){aiSetupModal(el.dataset.provider);return}if(n==="ai-test"){aiSetupTest();return}if(n==="ai-remove-key"){aiSetupRemove(el.dataset.provider);return}if(n==="ai-toggle-key"){const i=$("#ai-key-input");if(i){i.type=i.type==="password"?"text":"password";el.textContent=i.type==="password"?"Afficher":"Masquer"}return}
- if(n==="settings"){settingsModal();return}if(n==="import-json"){importModal();return}
+ if(n==="settings"){settingsModal();return}if(n==="import-json"){importModal();return}if(n==="import-activities"){$("#activities-file")?.click();return}if(n==="open-ticket"){openTicket(id,el.dataset.ticket,el);return}
  if(n==="create-trip"){tripForm(null);return}if(n==="edit-trip"){tripForm(activeTrip());return}
  if(n==="edit-accommodation"){stayForm();return}if(n==="add-transport"){transportForm(null);return}
  if(n==="edit-transport"){transportForm(activeTrip().transport.find(x=>x.id===id));return}if(n==="delete-transport"){if(confirm("Supprimer ce trajet ?"))deleteTransport(id);return}
@@ -2094,6 +2165,7 @@ function onAction(event){
 document.addEventListener("click",onAction);
 document.addEventListener("change",e=>{
  if(e.target.name==="aiProvider"){const box=$("#ai-provider-box");if(box)box.dataset.provider=e.target.value}
+ if(e.target.id==="activities-file"){const f=e.target.files?.[0];e.target.value="";importActivitiesFile(f);return}
  if(e.target.id==="trip-switcher"){state.activeTripId=e.target.value;weatherData=null;weatherError="";save();render()}
  if(e.target.matches('[data-action="toggle-activity"]'))markActivity(e);
 });
