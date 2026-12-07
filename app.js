@@ -853,7 +853,7 @@ function addMapOverlays(){
 function createMap(t,center,style){
  const node=$("#map");node.innerHTML="";
  const coarse=matchMedia("(pointer:coarse)").matches;
- map=new maplibregl.Map({container:"map",style,center,zoom:t.geo?12:2,attributionControl:false,cooperativeGestures:!matchMedia("(max-width:760px)").matches,maxPitch:75,fadeDuration:120,
+ map=new maplibregl.Map({container:"map",style,center,zoom:t.geo?12:2,attributionControl:false,cooperativeGestures:!matchMedia("(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse)").matches,maxPitch:75,fadeDuration:120,
   locale:lang==="en"?{"CooperativeGesturesHandler.WindowsHelpText":"Ctrl + scroll to zoom the map","CooperativeGesturesHandler.MacHelpText":"⌘ + scroll to zoom the map","CooperativeGesturesHandler.MobileHelpText":"Use two fingers to move the map"}:{"CooperativeGesturesHandler.WindowsHelpText":"Ctrl + molette pour zoomer la carte","CooperativeGesturesHandler.MacHelpText":"⌘ + molette pour zoomer la carte","CooperativeGesturesHandler.MobileHelpText":"Utilise deux doigts pour déplacer la carte"}});
  map.addControl(new maplibregl.AttributionControl(),"bottom-left");
  map.on("zoom",updateZoomPct);map.on("styleimagemissing",e=>addDarkMatterIcon(e.id));
@@ -2048,7 +2048,7 @@ function markActivityBooked(id){
 }
 function onAction(event){
  const card=event.target.closest(".hub-card");
- if(card&&matchMedia("(max-width:760px)").matches&&!event.target.closest("button,a,input,label,form,select,textarea")){const more=card.querySelector(".hub-more");if(more&&more.dataset.panel){openSheet(more.dataset.panel);return}}
+ if(card&&matchMedia("(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse)").matches&&!event.target.closest("button,a,input,label,form,select,textarea")){const more=card.querySelector(".hub-more");if(more&&more.dataset.panel){openSheet(more.dataset.panel);return}}
  const el=event.target.closest("[data-action]");if(!el)return;const n=el.dataset.action,id=el.dataset.id;
  if(n==="board-open"){openProjectBoard();return}
  if(n==="board-close"){closeProjectBoard();return}
@@ -2071,11 +2071,11 @@ function onAction(event){
  if(n==="account-settings"){settingsModal("account");return}
  if(n==="cloud-logout"){sbSignOut().then(()=>{settingsModal("account");toast("Déconnecté. Tes voyages restent sur cet appareil.")});return}
  if(n==="cloud-sync-now"){syncCloud().then(()=>toast("Synchronisation terminée."));return}
- if(n==="open-summary"){if(matchMedia("(max-width:760px)").matches)openSheet("trip-summary");else window.scrollTo({top:0,behavior:"smooth"});return}
+ if(n==="open-summary"){if(matchMedia("(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse)").matches)openSheet("trip-summary");else window.scrollTo({top:0,behavior:"smooth"});return}
  if(n==="route-planner"){routePlannerForm();return}
  if(n==="phone-map"){closeSheet();toggleMapFullscreen(false);return}
  if(n==="map-zoom-in"){mapUserMoved=true;map&&map.zoomIn();return}if(n==="map-zoom-out"){mapUserMoved=true;map&&map.zoomOut();return}if(n==="map-3d"){toggle3D();return}if(n==="map-locate"){locateMe();return}
- if(n==="map-style"){let next=el.dataset.style;if(matchMedia("(max-width:760px)").matches&&el.getAttribute("aria-pressed")==="true"){const order=["dark","satellite","plan"];next=order[(order.indexOf(next)+1)%order.length]}setMapStyle(next);return}if(n==="toggle-hub"){toggleHub();return}if(n==="map-fullscreen"){toggleMapFullscreen();return}
+ if(n==="map-style"){let next=el.dataset.style;if(matchMedia("(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse)").matches&&el.getAttribute("aria-pressed")==="true"){const order=["dark","satellite","plan"];next=order[(order.indexOf(next)+1)%order.length]}setMapStyle(next);return}if(n==="toggle-hub"){toggleHub();return}if(n==="map-fullscreen"){toggleMapFullscreen();return}
  if(n==="go-home"){event.preventDefault();showHome=true;closeSheet();render();window.scrollTo({top:0});return}
  if(n==="toggle-lang"){toggleLang(el);return}if(n==="toggle-picker"){togglePicker(el);return}if(n==="pick-trip"){state.activeTripId=id;showHome=false;weatherData=null;save({skipRemote:true,skipTouch:true});render();window.scrollTo({top:0});return}
  if(n==="open-sheet"){openSheet(el.dataset.panel);return}if(n==="close-sheet"){if(event.target===el||el.matches("button"))closeSheet();return}

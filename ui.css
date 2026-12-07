@@ -272,7 +272,7 @@ body[data-view="home"] .topbar,body[data-view="home"] #network-status,body[data-
 
 /* ---------- téléphone : carte plein écran + cartes en carrousel (comme Apple Plans) ---------- */
 .mobile-dock{display:none}
-@media(max-width:760px){
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
  :root{--topbar-h:58px}
  .topbar{grid-template-columns:1fr auto}.topbar-center{display:none}
  .topbar .ghost-button{width:40px;padding:0}.topbar .ghost-button span:last-child{display:none}
@@ -352,7 +352,7 @@ body[data-view="home"] .topbar,body[data-view="home"] #network-status,body[data-
 .map-place .panel-aside{display:inline!important}
 .mobile-dock{z-index:700}
 @media(min-width:1100px){.map-tools .map-place{position:absolute;left:calc(-50vw + 16px + 50%);top:0;transform:none}}
-@media(max-width:760px){
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
  .brand-copy{display:none}
  .journey-overview h3{display:none}
  .journey-overview{padding:8px;border-radius:20px}
@@ -362,11 +362,11 @@ body[data-view="home"] .topbar,body[data-view="home"] #network-status,body[data-
  .map-tools .map-place{background:var(--glass-fill)}
 }
 @media(min-width:761px) and (max-width:1099px){.trip-toolbar{position:static;border-radius:28px}}
-@media(max-width:760px){.map-hub{scroll-margin-top:calc(var(--topbar-h) + 4px)}}
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){.map-hub{scroll-margin-top:calc(var(--topbar-h) + 4px)}}
 
 /* attribution cartographique toujours visible (obligation de licence), hors des cartes flottantes */
 @media(min-width:1100px){}
-@media(max-width:760px){.map-hub .maplibregl-ctrl-bottom-left{left:6px;bottom:calc(78px + 218px)}}
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){.map-hub .maplibregl-ctrl-bottom-left{left:6px;bottom:calc(78px + 218px)}}
 /* fenêtre « Voir plus » plus compacte sur grand écran */
 @media(min-width:900px){.sheet{width:min(720px,100%);max-height:min(78dvh,780px)}}
 
@@ -474,7 +474,7 @@ body{background:radial-gradient(ellipse 60% 35% at 92% -8%,rgba(237,120,197,.07)
 .ai-key-row input,.danger-button{border-radius:12px}
 .mobile-dock{border-radius:20px;background:rgba(14,15,18,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .mobile-dock button{border-radius:14px}
-@media(max-width:760px){
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
  .hub-card{border-radius:18px}
  .map-tools .glass-group:nth-of-type(3),.map-tools .style-group,.map-tools .glass-group:nth-of-type(5){border-radius:14px}
  .journey-overview{border-radius:16px}
@@ -507,7 +507,7 @@ body{background:radial-gradient(ellipse 60% 35% at 92% -8%,rgba(237,120,197,.07)
 .summary-links,.summary-credits{display:none}
 .map-place[role="button"]{cursor:pointer}
 
-@media(max-width:760px){
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
  :root{--topbar-h:54px}
  body[data-view="trip"]{overflow:hidden}
  .topbar{height:var(--topbar-h);padding:0 8px;grid-template-columns:auto minmax(0,1fr) auto;gap:6px}
@@ -578,7 +578,7 @@ html{scrollbar-gutter:stable}
 @media(max-width:1099px) and (max-height:520px){.map-hub .map-stage{height:calc(100dvh - var(--topbar-h) - 8px)}}
 
 /* téléphone : outils plus compacts, cartes qui s'adaptent à la hauteur — rien ne se chevauche */
-@media(max-width:760px){
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
  .map-hub{--card-h:clamp(128px,26dvh,212px)}
  .hub-cards{pointer-events:none}
  .hub-card{pointer-events:auto;max-height:var(--card-h)}
@@ -591,13 +591,13 @@ html{scrollbar-gutter:stable}
  .map-tools .glass-group:nth-of-type(5){padding:3px}
  .map-tools .glass-group button{height:38px;min-width:40px}
 }
-@media(max-width:760px) and (max-height:600px){
+@media(max-width:760px) and (max-height:600px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
  .hub-trans .hub-route small,.hub-stay .hub-split small{display:none}
  .map-tools .map-place .map-live-count{display:none}
 }
-@media(max-width:760px) and (max-height:600px){[data-action="map-3d"]{display:none}}
-@media(max-width:760px){.map-tools .glass-group [data-action="map-fullscreen"]{display:none}}
-@media(max-width:760px) and (max-height:600px){.map-tools .glass-group [data-action="map-3d"]{display:none}}
+@media(max-width:760px) and (max-height:600px),(max-height:520px) and (max-width:960px) and (pointer:coarse){[data-action="map-3d"]{display:none}}
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){.map-tools .glass-group [data-action="map-fullscreen"]{display:none}}
+@media(max-width:760px) and (max-height:600px),(max-height:520px) and (max-width:960px) and (pointer:coarse){.map-tools .glass-group [data-action="map-3d"]{display:none}}
 
 
 /* ---------- accueil : sélecteur de voyage avec recherche ---------- */
@@ -672,7 +672,7 @@ html{scrollbar-gutter:stable}
 .citytransit-content{display:flex;flex-direction:column;gap:12px}
 .citytransit-content .arrival-advice,.citytransit-content .notice{margin:0}
 @media(min-width:1100px) and (max-height:960px){.hub-transit-list li:nth-child(3){display:none}}
-@media(max-width:760px) and (max-height:600px){.hub-transit-list li:nth-child(3){display:none}}
+@media(max-width:760px) and (max-height:600px),(max-height:520px) and (max-width:960px) and (pointer:coarse){.hub-transit-list li:nth-child(3){display:none}}
 /* petits écrans d'ordinateur : la colonne de gauche se compacte pour rester dans la carte */
 @media(min-width:1100px) and (max-height:820px){
  .hub-stay .hub-meta,.hub-trans .hub-meta{display:none}
@@ -729,7 +729,7 @@ html{scrollbar-gutter:stable}
 /* pastilles de position du carrousel (téléphone) */
 .hub-dots{display:none}
 
-@media(max-width:760px){
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
  /* évite le zoom automatique d'iOS dans les champs, cibles tactiles confortables */
  input,select,textarea{font-size:16px!important}
  .modal .small-button,.modal .secondary-button,.modal .primary-button,.sheet .small-button,.sheet .secondary-button,.sheet .primary-button,.sheet .text-button,.sheet .icon-button{min-height:44px}
@@ -771,7 +771,7 @@ html{scrollbar-gutter:stable}
 
 /* v4.2 — téléphone : carte + carrousel des informations du voyage.
    Les rubriques secondaires restent visibles et ouvrent leur panneau complet au toucher. */
-@media(max-width:760px){
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
  .map-hub{--card-h:clamp(158px,27dvh,218px)}
  .map-hub .hub-cards{
   display:flex!important;
@@ -897,7 +897,7 @@ html{scrollbar-gutter:stable}
  .settings-tabs button{min-width:0;min-height:46px;flex-direction:column;gap:2px;padding:4px 2px;font-size:clamp(10px,2.7vw,12px);white-space:nowrap}
  .settings-tabs button span{font-size:13px}
 }
-@media(max-width:760px) and (max-height:600px){
+@media(max-width:760px) and (max-height:600px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
  .map-hub{--card-h:clamp(142px,28dvh,174px)}
  .map-hub .hub-card{padding:10px 11px 8px}
  .map-hub .hub-card .hub-head h4{font-size:13px}
@@ -924,7 +924,7 @@ html{scrollbar-gutter:stable}
 
 
 /* Accueil mobile : actions alignées en haut, sans espace réservé à la présentation. */
-@media(max-width:760px){.landing-top{padding:14px;justify-content:flex-end}.landing-top .landing-tag{display:none}.landing-top-actions{margin-left:auto}}
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){.landing-top{padding:14px;justify-content:flex-end}.landing-top .landing-tag{display:none}.landing-top-actions{margin-left:auto}}
 
 /* PEPPER — finitions d'ergonomie desktop/mobile, charte liquid glass conservée */
 :root{--muted:#b3b0ad}
@@ -962,7 +962,7 @@ input,select,textarea{font-size:16px}
   .hub-card{min-width:0}
   .sheet{width:min(900px,calc(100% - 48px));max-height:88dvh;bottom:2dvh;border-radius:26px}
 }
-@media(max-width:760px){
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
   .topbar{padding-inline:12px}
   .topbar-center{min-width:0;font-size:12px}
   .trip-workspace{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
@@ -987,7 +987,7 @@ input,select,textarea{font-size:16px}
 
 
 /* PEPPER — vérification iOS de l'encoche et des commandes */
-@media(max-width:760px){
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
   :root{--topbar-h:calc(54px + env(safe-area-inset-top))}
   .topbar{
     height:var(--topbar-h);
@@ -1017,7 +1017,7 @@ input,select,textarea{font-size:16px}
 
 
 /* PEPPER — champs de recherche et de configuration iOS */
-@media(max-width:760px){
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
   .hub-ask input,.ai-key-row input,.picker-search input{
     min-height:44px;
     font-size:16px!important;
@@ -1034,7 +1034,7 @@ input,select,textarea{font-size:16px}
 .map-hub .maplibregl-ctrl-attribution{margin:0}
 
 /* Téléphone : position la plus basse possible sans passer sous le dock. */
-@media(max-width:760px){
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
   .map-hub .maplibregl-ctrl-bottom-left{
     left:6px;
     bottom:calc(72px + env(safe-area-inset-bottom) + max(6px,env(safe-area-inset-bottom)))!important;
@@ -1043,7 +1043,7 @@ input,select,textarea{font-size:16px}
 
 
 /* PEPPER — navigation mobile par rubriques + itinéraires */
-@media(max-width:760px){
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
  .desktop-hub-toggle{display:none!important}
  .map-tools .glass-group .mobile-route-plus{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;aspect-ratio:1/1;padding:0!important;border:0!important;border-radius:50%!important;color:#261812!important;background:var(--grad)!important;box-shadow:0 5px 16px rgba(242,145,127,.3)!important;font-size:18px!important;line-height:1}
  #hub-cards,#hub-dots{display:none!important}
@@ -1090,7 +1090,7 @@ input,select,textarea{font-size:16px}
 .jalap-sources{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:95%;color:#949aa0;font-size:9px}
 .jalap-sources a{padding:3px 7px;border:1px solid rgba(255,255,255,.1);border-radius:20px;color:#e7bc9a;text-decoration:none;background:rgba(242,166,111,.05)}
 .jalap-sources a:hover{border-color:rgba(242,166,111,.35);text-decoration:underline}
-@media(max-width:760px){
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
  .topbar{position:sticky;grid-template-columns:1fr}
  .topbar-actions{position:static;grid-column:1/-1;width:100%;justify-content:flex-end;gap:6px}
  .topbar-auth{position:absolute;left:8px;top:50%;z-index:66;transform:translateY(-50%);gap:5px}
@@ -1132,3 +1132,45 @@ input,select,textarea{font-size:16px}
 .ai-pill b{font-size:13px}.ai-pill small{font-size:11px;color:#a9d68a}
 .ai-pill[data-provider="claude"] small{color:#f2c29b}
 .ai-pill.is-on{border-color:rgba(242,166,111,.6);background:rgba(242,166,111,.1)}
+
+/* ---------- audit v4 : gouttières, barre du haut, carte pleine largeur ---------- */
+/* Le titre du voyage et le bandeau « Avant le départ » sont dans #trip-summary : on leur applique la même largeur centrée. */
+.trip-workspace>.trip-summary>.trip-heading,.trip-workspace>.trip-summary>.journey-overview{margin-left:auto;margin-right:auto;width:min(1500px,100% - clamp(28px,6vw,80px))}
+.trip-workspace>.trip-summary>.trip-heading{margin-top:18px;margin-bottom:12px}
+.trip-workspace{width:100%;max-width:none}
+/* 100vw dépasse la largeur réelle dès qu'une barre de défilement est visible (Windows, Linux) : défilement horizontal parasite. */
+.map-hub{width:100%;margin-left:0;margin-right:0}
+html,body{overflow-x:clip}
+.topbar{min-width:0}
+.topbar-actions{min-width:0;flex-wrap:nowrap}
+.topbar-center{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(min-width:761px) and (max-width:1500px) and (min-height:521px){
+  .topbar{grid-template-columns:auto minmax(0,1fr)}
+  .topbar-center{display:none}
+}
+@media(min-width:761px) and (max-width:1100px) and (min-height:521px){
+  .topbar .ghost-button{width:42px;padding:0}.topbar .ghost-button span:last-child{display:none}
+  .topbar .primary-button{padding:0 14px;font-size:13px}
+  .topbar-actions{gap:7px}
+}
+
+/* Accent unifié (pêche) pour les boutons secondaires, le focus et les pastilles de date ; le rose reste réservé à JALAP. */
+.small-button{border-color:rgba(242,166,111,.3);color:#f5cba9;background:rgba(242,166,111,.08)}
+.small-button:hover{background:rgba(242,166,111,.16)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:rgba(249,195,155,.9)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(242,166,111,.6)}
+.activity-date{width:46px;min-width:46px;color:#f5cba9;background:rgba(242,166,111,.1)}
+.activity-date small{max-width:100%;padding:0 2px;font-size:7.5px;line-height:1.05;letter-spacing:0;text-align:center;overflow-wrap:anywhere}
+/* Paysage téléphone : zone de saisie JALAP compacte pour ne pas masquer la conversation. */
+@media(max-height:520px) and (pointer:coarse){
+  .sheet-body .assistant-panel .ai-form textarea{min-height:44px;height:44px}
+  .sheet-body .assistant-panel .chat-actions{grid-template-columns:repeat(2,1fr)}
+}
+
+/* Téléphone : les 7 entrées du dock tiennent sur la largeur (plus de libellé coupé), le défilement reste en secours. */
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
+  .mobile-dock button{flex:1 1 0;min-width:48px;padding:0 1px}
+  .mobile-dock button small{font-size:8.5px;letter-spacing:-.01em}
+  /* La barre d'actions des formulaires ne masque plus le dernier champ. */
+  .modal-actions{position:sticky;bottom:-18px;z-index:3;margin:0 -16px -18px;padding:22px 16px 14px;background:linear-gradient(180deg,rgba(21,23,25,0),#151719 34%)}
+}
