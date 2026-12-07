@@ -2719,7 +2719,7 @@ function renderHeaderAuth(){
  const session=sbSession(),user=session?.user;
  document.body.dataset.authState=session?"signed-in":"signed-out";
  if(session){
-  box.innerHTML='<button type="button" class="auth-button auth-account" data-action="account-settings" title="Gérer mon compte">'+esc(sbUserLabel(user))+'</button>';
+  box.innerHTML="";/* Connecté : plus de bouton e-mail dans l'en-tête ; le compte se gère dans Réglages. */
  }else{
   box.innerHTML='<button type="button" class="auth-button auth-login" data-action="account-open" data-mode="login">Se connecter</button><button type="button" class="auth-button auth-signup" data-action="account-open" data-mode="signup">Créer un compte</button>';
  }

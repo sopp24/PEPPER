@@ -1174,3 +1174,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   /* La barre d'actions des formulaires ne masque plus le dernier champ. */
   .modal-actions{position:sticky;bottom:-18px;z-index:3;margin:0 -16px -18px;padding:22px 16px 14px;background:linear-gradient(180deg,rgba(21,23,25,0),#151719 34%)}
 }
+
+/* Sélecteur de voyage plus long : carnet (ordinateur) et accueil. */
+.trip-switcher{min-width:min(340px,46vw);width:340px;max-width:100%;text-overflow:ellipsis}
+.landing-actions .trip-picker{width:min(420px,86vw)}
+.landing-actions .picker-button{width:100%}
+@media(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse){
+  .landing-actions .trip-picker{width:min(320px,70vw)}
+}
