@@ -1188,3 +1188,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .ticket-list{display:grid;gap:8px;margin:8px 0}
 .ticket-link{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;padding:0 14px;border:1px solid rgba(242,166,111,.32);border-radius:12px;background:rgba(242,166,111,.08);color:#f5cba9;font-family:inherit;font-weight:600;font-size:14px;line-height:1.2;text-align:left;text-decoration:none;cursor:pointer}
 .ticket-link i{font-style:normal;font-size:12px;opacity:.8;white-space:nowrap}
+
+/* Fenêtres de la carte redimensionnables (taille seulement) : poignée dans le coin, visible sur ordinateur */
+.hub-resize{display:none}
+.hub-resizable .hub-resize{display:block;position:absolute!important;z-index:4;width:22px;height:22px;margin:0;padding:0;border:0;border-radius:6px;background:transparent;opacity:.4;touch-action:none;transition:opacity .2s}
+.hub-resizable .hub-card:hover .hub-resize,.hub-resizable .hub-resize:focus-visible,.hub-resizable .hub-resize.is-active{opacity:1}
+.hub-resizable .hub-resize:focus-visible{outline:2px solid #f5cba9;outline-offset:1px}
+.hub-resize::before{content:"";position:absolute;inset:5px;background:linear-gradient(135deg,transparent 0 52%,rgba(255,255,255,.7) 52% 62%,transparent 62% 74%,rgba(255,255,255,.7) 74% 84%,transparent 84%)}
+.hub-resize[data-corner="br"]{right:3px;bottom:3px;cursor:nwse-resize}
+.hub-resize[data-corner="bl"]{left:3px;bottom:3px;cursor:nesw-resize;transform:scaleX(-1)}
+.hub-resize[data-corner="tr"]{right:3px;top:3px;cursor:nesw-resize;transform:scaleY(-1)}
+.hub-card.is-resized .hub-body{flex:1 1 auto;min-height:0;overflow:auto;scrollbar-width:thin}
+.hub-card.is-resized .hub-more,.hub-card.is-resized .hub-head{flex:0 0 auto}
+body.is-hub-resizing{user-select:none;-webkit-user-select:none}
+body.is-hub-resizing .hub-card{transition:none}
+.hub-resize[data-corner="tr"]{width:16px;height:16px;right:1px;top:1px}
+.hub-resize[data-corner="tr"]::before{inset:3px}

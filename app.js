@@ -2474,8 +2474,80 @@ function bindSheetDrag(){
 }
 
 /* --- cartes flottantes sur la carte --- */
+/* ===== Fenêtres de la carte : redimensionnables (taille seulement, jamais déplacées) ===== */
+const HUB_SIZE_KEY="pepper-hub-sizes-v1",HUB_MIN={w:230,h:108},HUB_PHONE_MQ="(max-width:760px),(max-height:520px) and (max-width:960px) and (pointer:coarse)";
+const hubSizes=(()=>{try{const v=JSON.parse(localStorage.getItem(HUB_SIZE_KEY)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}catch(e){return {}}})();
+function saveHubSizes(){try{localStorage.setItem(HUB_SIZE_KEY,JSON.stringify(hubSizes))}catch(e){}}
+function hubResizeHandle(corner){return '<button type="button" class="hub-resize" data-corner="'+corner+'" aria-label="Redimensionner la fenêtre : flèches gauche/droite pour la largeur, haut/bas pour la hauteur, Suppr pour réinitialiser" title="Glisser pour redimensionner · double-clic pour réinitialiser"></button>'}
+function hubKind(card){const m=card&&String(card.className).match(/\bhub-(stay|transit|trans|weather|acts|jalap)\b/);return m?m[1]:""}
+function hubResizable(node){return !!node&&getComputedStyle(node).position==="absolute"&&!matchMedia(HUB_PHONE_MQ).matches}
+function hubNum(v){const n=Math.round(Number(v));return Number.isFinite(n)?n:null}
+/* Applique les tailles choisies en les bornant à l'espace réellement disponible (fenêtre redimensionnée, écran plus petit…). */
+function applyHubSizes(node){
+ node=node||$("#hub-cards");if(!node)return;
+ const cards=$$(".hub-card",node),on=hubResizable(node);node.classList.toggle("hub-resizable",on);
+ for(const c of cards){c.style.width="";c.style.height="";c.style.alignSelf="";c.style.flex="";c.classList.remove("is-resized")}
+ if(!on)return;
+ const W=node.clientWidth,side=HUB_MIN.w+34,jal=$(".hub-jalap",node),jPref=hubNum(hubSizes.jalap?.w);
+ /* La fenêtre qu'on est en train de tirer ne pousse jamais les autres : JALAP s'arrête là où elle toucherait une colonne. */
+ const sideWish=Math.max(HUB_MIN.w,...cards.filter(c=>hubKind(c)!=="jalap").map(c=>hubNum(hubSizes[hubKind(c)]?.w)??(c.closest(".hub-col")?.offsetWidth||0)));
+ const jalMax=Math.max(300,W-2*(node._hubPriority==="jalap"?sideWish+34:side));
+ const jalW=Math.max(300,Math.min(jPref??(jal?jal.offsetWidth:430),jalMax));
+ const sideMax=Math.max(HUB_MIN.w,Math.floor((W-jalW)/2-34));
+ for(const c of cards){
+  const k=hubKind(c),pref=hubSizes[k];if(!pref)continue;
+  const w=hubNum(pref.w);
+  if(k==="jalap"){if(w!==null)c.style.width=jalW+"px"}
+  else if(w!==null){c.style.width=Math.max(HUB_MIN.w,Math.min(w,sideMax))+"px";c.style.alignSelf=c.closest(".hub-col-right")?"flex-end":"flex-start"}
+ }
+ /* Hauteurs : la somme des fenêtres d'une colonne ne doit jamais dépasser la place disponible. */
+ for(const col of $$(".hub-col",node)){
+  const list=$$(".hub-card",col);if(!list.length)continue;
+  const avail=Math.floor(col.clientHeight*(col.classList.contains("hub-col-mid")?.85:1)),gap=parseFloat(getComputedStyle(col).rowGap)||0,margin=list.map(c=>parseFloat(getComputedStyle(c).marginTop)||0);
+  const natural=list.map(c=>c.offsetHeight),flexFill=list.map(c=>getComputedStyle(c).flexGrow!=="0");
+  const want=list.map((c,i)=>{const h=hubNum(hubSizes[hubKind(c)]?.h);return h===null?null:Math.max(HUB_MIN.h,h)});
+  const base=list.map((c,i)=>want[i]??(flexFill[i]?HUB_MIN.h:natural[i]));
+  const total=()=>base.reduce((a,b,i)=>a+b+margin[i],0)+gap*(list.length-1);
+  for(let n=0;n<list.length&&total()>avail;n++){let big=-1;for(let i=0;i<list.length;i++)if(want[i]!==null&&base[i]>HUB_MIN.h&&(big<0||base[i]>base[big]))big=i;if(big<0)break;base[big]=Math.max(HUB_MIN.h,base[big]-(total()-avail))}
+  list.forEach((c,i)=>{if(want[i]===null)return;c.style.height=Math.min(base[i],Math.max(HUB_MIN.h,avail-margin[i]))+"px";c.style.flex="0 0 auto";c.classList.add("is-resized")});
+ }
+}
+function watchHubSize(node){
+ if(node._hubWatch||typeof ResizeObserver==="undefined")return;
+ let raf=0;node._hubWatch=new ResizeObserver(()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!node._hubDrag)applyHubSizes(node)})});node._hubWatch.observe(node);
+}
+function startHubResize(event,handle){
+ const node=$("#hub-cards"),card=handle.closest(".hub-card"),kind=hubKind(card);if(!node||!kind||!hubResizable(node))return;
+ event.preventDefault();
+ const r=card.getBoundingClientRect(),corner=handle.dataset.corner,start={x:event.clientX,y:event.clientY,w:r.width,h:r.height};
+ node._hubDrag=true;node._hubPriority=kind;let moved=false;handle.classList.add("is-active");document.body.classList.add("is-hub-resizing");
+ const move=ev=>{
+  const dx=ev.clientX-start.x,dy=ev.clientY-start.y;if(!moved&&Math.abs(dx)+Math.abs(dy)<3)return;moved=true;let w=start.w,h=start.h;
+  if(corner==="br"){w+=dx;h+=dy}else if(corner==="bl"){w-=dx;h+=dy}else{w+=dx*2;h-=dy}
+  hubSizes[kind]={w:Math.round(w),h:Math.round(h)};applyHubSizes(node);
+ };
+ const end=()=>{
+  window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",end);window.removeEventListener("pointercancel",end);
+  node._hubDrag=false;node._hubPriority="";document.body.classList.remove("is-hub-resizing");handle.classList.remove("is-active");
+  if(!moved)return;
+  const c=$(".hub-"+kind,node);if(c){const b=c.getBoundingClientRect();hubSizes[kind]={w:Math.round(b.width),h:Math.round(b.height)}}
+  saveHubSizes();applyHubSizes(node);
+ };
+ window.addEventListener("pointermove",move);window.addEventListener("pointerup",end);window.addEventListener("pointercancel",end);
+}
+document.addEventListener("pointerdown",e=>{const h=e.target.closest?.(".hub-resize");if(h&&e.button===0)startHubResize(e,h)});
+document.addEventListener("dblclick",e=>{const h=e.target.closest?.(".hub-resize");if(!h)return;const k=hubKind(h.closest(".hub-card"));if(k){delete hubSizes[k];saveHubSizes();applyHubSizes()}});
+document.addEventListener("keydown",e=>{
+ const h=e.target.closest?.(".hub-resize");if(!h)return;
+ const card=h.closest(".hub-card"),k=hubKind(card);if(!k)return;
+ if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();delete hubSizes[k];saveHubSizes();applyHubSizes();return}
+ const step=e.shiftKey?48:16,b=card.getBoundingClientRect();let w=b.width,hh=b.height;
+ if(e.key==="ArrowRight")w+=step;else if(e.key==="ArrowLeft")w-=step;else if(e.key==="ArrowDown")hh+=step;else if(e.key==="ArrowUp")hh-=step;else return;
+ e.preventDefault();hubSizes[k]={w:Math.round(w),h:Math.round(hh)};applyHubSizes();
+ const c=$(".hub-"+k),bb=c?.getBoundingClientRect();if(bb)hubSizes[k]={w:Math.round(bb.width),h:Math.round(bb.height)};saveHubSizes();$(".hub-"+k+" .hub-resize")?.focus();
+});
 function hubCard(cls,tag,title,icon,body,panel,label){
- return '<article class="hub-card hub-'+cls+'">'+(tag?'<span class="hub-tag">'+tag+'</span>':"")+'<header class="hub-head"><h4>'+title+'</h4><span class="hub-glyph" aria-hidden="true">'+icon+'</span></header><div class="hub-body">'+body+'</div><button type="button" class="hub-more" data-action="open-sheet" data-panel="'+panel+'">'+(label||"Voir plus")+'</button></article>';
+ return '<article class="hub-card hub-'+cls+'">'+(tag?'<span class="hub-tag">'+tag+'</span>':"")+'<header class="hub-head"><h4>'+title+'</h4><span class="hub-glyph" aria-hidden="true">'+icon+'</span></header><div class="hub-body">'+body+'</div><button type="button" class="hub-more" data-action="open-sheet" data-panel="'+panel+'">'+(label||"Voir plus")+'</button>'+hubResizeHandle(cls==="weather"||cls==="acts"?"bl":"br")+'</article>';
 }
 function nextLeg(t){
  const legs=(t.transport||[]).slice().sort((a,b)=>((a.departureDate||"9999")+(a.departureTime||"")).localeCompare((b.departureDate||"9999")+(b.departureTime||"")));
@@ -2521,13 +2593,13 @@ const focusAct=acts.find(a=>!a.done&&a.date);
  const act=hubCard("acts","",'📍 Activités','',
   '<div class="hub-chips"><span>'+acts.length+' activités</span><span>'+planned+' programmées</span><span class="warn">'+(acts.length-planned)+' à planifier</span><span class="ok">'+doneA+' faites</span></div>'+(rows||'<p class="hub-empty">Ton programme est encore vierge.</p>')+'<button class="hub-add-activity" type="button" data-action="add-activity">＋ Ajouter une activité</button>',"trip-itinerary",acts.length>5?"Voir les "+acts.length:"Voir plus");
  /* JALAP */
- const jalap='<article class="hub-card hub-jalap"><span class="hub-tag hub-tag-ai">ASSISTANT IA</span><header class="hub-head"><h4><img src="./assets/jalap.svg" alt="" width="22" height="22"> JALAP</h4><span class="hub-modes" role="group" aria-label="Mode de JALAP">'+["advice","edit","development"].filter(m=>m!=="development"||githubAccessToken()).map(m=>'<button type="button" data-action="jalap-set-mode" data-mode="'+m+'" aria-label="Mode '+JALAP_MODES[m].label+'" title="'+JALAP_MODES[m].label+'" aria-pressed="'+(jalapMode===m?"true":"false")+'" class="'+(jalapMode===m?"is-active":"")+'">'+JALAP_MODES[m].icon+'</button>').join("")+'</span></header><div class="hub-body"><p class="hub-meta">'+esc(JALAP_MODES[jalapMode]?JALAP_MODES[jalapMode].hub:"")+'</p><form id="hub-idea-form" class="hub-ask"><input id="hub-idea-input" type="text" autocomplete="off" placeholder="'+esc(JALAP_MODES[jalapMode]?JALAP_MODES[jalapMode].placeholder:"")+'" aria-label="Écrire à JALAP"><button type="submit" aria-label="Envoyer à JALAP">↗</button></form></div><button type="button" class="hub-more" data-action="open-sheet" data-panel="assistant-panel">Voir plus</button></article>';
+ const jalap='<article class="hub-card hub-jalap"><span class="hub-tag hub-tag-ai">ASSISTANT IA</span><header class="hub-head"><h4><img src="./assets/jalap.svg" alt="" width="22" height="22"> JALAP</h4><span class="hub-modes" role="group" aria-label="Mode de JALAP">'+["advice","edit","development"].filter(m=>m!=="development"||githubAccessToken()).map(m=>'<button type="button" data-action="jalap-set-mode" data-mode="'+m+'" aria-label="Mode '+JALAP_MODES[m].label+'" title="'+JALAP_MODES[m].label+'" aria-pressed="'+(jalapMode===m?"true":"false")+'" class="'+(jalapMode===m?"is-active":"")+'">'+JALAP_MODES[m].icon+'</button>').join("")+'</span></header><div class="hub-body"><p class="hub-meta">'+esc(JALAP_MODES[jalapMode]?JALAP_MODES[jalapMode].hub:"")+'</p><form id="hub-idea-form" class="hub-ask"><input id="hub-idea-input" type="text" autocomplete="off" placeholder="'+esc(JALAP_MODES[jalapMode]?JALAP_MODES[jalapMode].placeholder:"")+'" aria-label="Écrire à JALAP"><button type="submit" aria-label="Envoyer à JALAP">↗</button></form></div><button type="button" class="hub-more" data-action="open-sheet" data-panel="assistant-panel">Voir plus</button></article>'.replace('</article>',hubResizeHandle("tr")+'</article>');
  const html='<div class="hub-col hub-col-left">'+stay+ess+trans+'</div><div class="hub-col hub-col-mid">'+jalap+'</div><div class="hub-col hub-col-right">'+weather+act+'</div>';
  if(node.dataset.html===html&&node.dataset.lang===lang)return;
  const scrollers=$$(".hub-body",node).map(x=>x.scrollTop);
  node.innerHTML=html;node.dataset.html=html;node.dataset.lang=lang;if(!node.dataset.ready&&!node._readyTimer)node._readyTimer=setTimeout(()=>{node.dataset.ready="1"},900);
  $$(".hub-body",node).forEach((x,i)=>{if(scrollers[i])x.scrollTop=scrollers[i]});
- applyLang(node);updateHubDots();
+ applyLang(node);updateHubDots();watchHubSize(node);applyHubSizes(node);
  if(!node._prefApplied){node._prefApplied=true;try{if(localStorage.getItem("pepper-hub-hidden-v1")==="1"){$("#trip-map")?.classList.add("hub-hidden");$('[data-action="toggle-hub"]')?.setAttribute("aria-pressed","true")}}catch(e){}}
  const inp=$("#hub-idea-input");if(inp&&savedIdea){inp.value=savedIdea;if(focused)inp.focus({preventScroll:true})}
 }
