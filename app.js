@@ -2882,14 +2882,11 @@ function sbUserAvatar(user){
  try{const u=new URL(candidate);return u.protocol==="https:"?u.href:""}catch(error){return""}
 }
 function renderHeaderAuth(){
- const box=$("#topbar-auth");if(!box)return;
- const session=sbSession(),user=session?.user;
+ const session=sbSession();
  document.body.dataset.authState=session?"signed-in":"signed-out";
- if(session){
-  box.innerHTML="";/* Connecté : plus de bouton e-mail dans l'en-tête ; le compte se gère dans Réglages. */
- }else{
-  box.innerHTML='<button type="button" class="auth-button auth-login" data-action="account-open" data-mode="login">Se connecter</button><button type="button" class="auth-button auth-signup" data-action="account-open" data-mode="signup">Créer un compte</button>';
- }
+ /* Connecté : plus de bouton e-mail (le compte se gère dans Réglages). Déconnecté : boutons dans l'en-tête ET sur l'accueil, pour pouvoir se connecter même sans voyage ouvert. */
+ const html=session?"":'<button type="button" class="auth-button auth-login" data-action="account-open" data-mode="login">Se connecter</button><button type="button" class="auth-button auth-signup" data-action="account-open" data-mode="signup">Créer un compte</button>';
+ for(const id of ["#topbar-auth","#landing-auth"]){const box=$(id);if(box){box.innerHTML=html;if(lang==="en")applyLang(box)}}
 }
 function renderCloudSection(){
  const box=$("#cloud-section");if(!box)return;
@@ -2933,7 +2930,7 @@ function openAccountModal(mode="login"){
 }
 async function accountFormSubmit(event){
  event.preventDefault();
- const form=event.currentTarget,data=new FormData(form),mode=form.dataset.mode==="signup"?"signup":"login";
+ const form=event.target.closest?event.target.closest("form"):event.target,data=new FormData(form),mode=form.dataset.mode==="signup"?"signup":"login";
  const email=String(data.get("email")||"").trim(),password=String(data.get("password")||""),confirmPassword=String(data.get("passwordConfirm")||"");
  const msg=$("#account-msg"),button=form.querySelector('button[type="submit"]');
  const say=(text,state)=>{if(msg){msg.textContent=text;msg.dataset.state=state||""}};
