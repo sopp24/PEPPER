@@ -1,4 +1,4 @@
-const CACHE = "pepper-static-v56";
+const CACHE = "pepper-static-v57";
 const CORE = [
   "./",
   "./index.html",

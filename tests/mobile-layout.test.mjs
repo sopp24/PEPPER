@@ -69,14 +69,14 @@ test("le planificateur prépare Google Maps pour les quatre modes et Waze pour l
 });
 
 test("le cache du site est renouvelé pour charger la nouvelle interface mobile", () => {
-  assert.match(serviceWorker, /const CACHE = "pepper-static-v56"/);
+  assert.match(serviceWorker, /const CACHE = "pepper-static-v57"/);
 });
 
 
 test("l’installation PEPPER utilise son URL propre et ses icônes iPhone", () => {
   assert.equal(manifest.start_url, "/PEPPER/");
   assert.equal(manifest.scope, "/PEPPER/");
-  assert.match(index, /href="https:\/\/sopp24\.github\.io\/PEPPER\/assets\/pepper-favicon\.svg"/);
+  assert.match(index, /href="https:\/\/sopp24\.github\.io\/PEPPER\/assets\/pepper-favicon\.svg(?:\?[^"]*)?"/);
   assert.match(index, /rel="apple-touch-icon"[^>]+href="https:\/\/sopp24\.github\.io\/PEPPER\/assets\/apple-touch-icon\.png/);
   assert.doesNotMatch(index, /sopp-home-float|sopp24\.github\.io\/SOPP-agents|from=sopp-agents/i);
 });
