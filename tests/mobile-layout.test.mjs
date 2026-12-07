@@ -10,7 +10,7 @@ const manifest = JSON.parse(readFileSync(new URL("../manifest.webmanifest", impo
 
 test("la navigation mobile utilise une barre de rubriques et masque les cartes flottantes", () => {
   assert.match(index, /<nav class="mobile-dock" aria-label="Informations du voyage">/);
-  for (const id of ["trip-itinerary", "trip-accommodation", "trip-transport", "trip-citytransit", "trip-weather", "trip-essentials", "assistant-panel"]) {
+  for (const id of ["trip-itinerary", "trip-accommodation", "trip-transport", "trip-citytransit", "trip-weather", "trip-calendar", "assistant-panel"]) {
     assert.ok(index.includes('data-panel="' + id + '"'), "Rubrique mobile absente : " + id);
   }
   assert.match(index, /class="mobile-route-plus" data-action="route-planner"/);
@@ -69,7 +69,7 @@ test("le planificateur prépare Google Maps pour les quatre modes et Waze pour l
 });
 
 test("le cache du site est renouvelé pour charger la nouvelle interface mobile", () => {
-  assert.match(serviceWorker, /const CACHE = "pepper-static-v59"/);
+  assert.match(serviceWorker, /const CACHE = "pepper-static-v60"/);
 });
 
 

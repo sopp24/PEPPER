@@ -383,7 +383,7 @@ function getWarnings(trip){
  return Array.from(new Set(warnings));
 }
 function render(){
- const t=activeTrip();if(!t)showHome=true;document.body.dataset.view=showHome?"home":"trip";renderLanding();applyLang(document.body);$("#trip-workspace").hidden=!t||showHome;$(".mobile-dock").hidden=!t||showHome;if(!t)return;
+ const t=activeTrip();if(!t)showHome=true;document.body.dataset.view=showHome?"home":"trip";renderLanding();applyLang(document.body);$("#trip-workspace").hidden=!t||showHome;$(".mobile-dock").hidden=!t||showHome;if(!t)return;if(plannerApi&&!plannerSkipRefresh)plannerApi.refresh();
  $("#trip-destination").textContent=t.destination||"Destination";
  $("#trip-dates").textContent=t.startDate?dateLabel(t.startDate)+(t.endDate?" — "+dateLabel(t.endDate):""):"Dates à définir";
  $("#trip-travellers").textContent=(t.people||1)+((t.people||1)===1?" voyageur":" voyageurs");
@@ -2452,7 +2452,7 @@ function stopEarth(){if(earthRaf){cancelAnimationFrame(earthRaf);earthRaf=0}}
 window.addEventListener("resize",()=>{earth=null});
 
 /* --- panneau « Voir plus » (monte depuis le bas) --- */
-const SHEET_META={"trip-summary":["🧭","Mon voyage"],"trip-accommodation":["🏨","Hébergement"],"trip-citytransit":["🚦","Transport local"],"trip-transport":["🚆","Trajets & billets"],"assistant-panel":["<img class=\"sheet-chili\" src=\"./assets/chili.png\" alt=\"\">","JALAP · Assistant IA"],"trip-weather":["⛅","Météo à destination"],"trip-itinerary":["📍","Activités & programme"],"trip-essentials":["🎒","Les essentiels"]};
+const SHEET_META={"trip-summary":["🧭","Mon voyage"],"trip-accommodation":["🏨","Hébergement"],"trip-citytransit":["🚦","Transport local"],"trip-transport":["🚆","Trajets & billets"],"assistant-panel":["<img class=\"sheet-chili\" src=\"./assets/chili.png\" alt=\"\">","JALAP · Assistant IA"],"trip-weather":["⛅","Météo à destination"],"trip-itinerary":["📍","Activités & programme"],"trip-calendar":["🗓","Calendrier & planning"]};
 let sheetState=null;
 function setDockCurrent(id){$$(".mobile-dock button").forEach(b=>b.classList.toggle("is-current",!!id&&b.dataset.panel===id))}
 let hubDotsBound=false;
@@ -2466,6 +2466,21 @@ function updateHubDots(){
  [...box.children].forEach((d,i)=>d.classList.toggle("on",i===best));
  if(!hubDotsBound){hubDotsBound=true;let raf=0;strip.addEventListener("scroll",()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(updateHubDots)},{passive:true})}
 }
+/* ===== Calendrier & planning (remplace « Essentiels ») : module chargé à la demande ===== */
+let plannerApi=null,plannerLoading=null,plannerSkipRefresh=false;
+function ensurePlanner(){
+ if(plannerApi)return Promise.resolve(plannerApi);
+ if(!plannerLoading)plannerLoading=import("./lib/planner.mjs").then(m=>{
+  const p=m.createPlanner({
+   trip:activeTrip,esc,uid,toast,geocode,lang:()=>lang,now:()=>new Date(),
+   persist:()=>{plannerSkipRefresh=true;try{save();render()}finally{plannerSkipRefresh=false}},
+   remove:id=>{plannerSkipRefresh=true;try{deleteActivity(id)}finally{plannerSkipRefresh=false}}
+  });
+  p.mount($("#planner-root"));plannerApi=p;return p;
+ }).catch(e=>{plannerLoading=null;throw e});
+ return plannerLoading;
+}
+async function openPlannerPanel(){try{(await ensurePlanner()).show()}catch(e){toast("Calendrier indisponible (hors ligne ?).","error")}}
 function openSheet(id){
  const panel=document.getElementById(id);if(!panel)return;
  if(sheetState)closeSheet(true);
@@ -2479,6 +2494,7 @@ function openSheet(id){
  bindSheetDrag();
  $(".sheet-close",root)?.focus({preventScroll:true});
  if(id==="assistant-panel")setTimeout(()=>$("#idea-input")?.focus({preventScroll:true}),320);
+ if(id==="trip-calendar")openPlannerPanel();
 }
 function closeSheet(immediate){
  if(!sheetState)return;const {panel,ph,root,opener}=sheetState;sheetState=null;setDockCurrent(null);

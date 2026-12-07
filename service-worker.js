@@ -1,4 +1,4 @@
-const CACHE = "pepper-static-v59";
+const CACHE = "pepper-static-v60";
 const CORE = [
   "./",
   "./index.html",
@@ -16,10 +16,15 @@ const CORE = [
   "./manifest.webmanifest",
   "./assets/chili.svg",
   "./assets/chili.png",
+  "./planner.css",
+  "./lib/planner.mjs",
+  "./lib/planner-core.mjs",
+  "./assets/vendor/leaflet/leaflet.js",
+  "./assets/vendor/leaflet/leaflet.css",
   "./assets/jalap.svg",
   "./assets/pepper-favicon.svg"
 ];
-const STATIC_PATHS = ["/PEPPER/", "/PEPPER/index.html", "/PEPPER/styles.css", "/PEPPER/ui.css", "/PEPPER/app.js", "/PEPPER/assets/apple-touch-icon.png", "/PEPPER/assets/favicon.ico", "/PEPPER/assets/favicon-16x16.png", "/PEPPER/assets/favicon-32x32.png", "/PEPPER/assets/android-chrome-192x192.png", "/PEPPER/assets/android-chrome-512x512.png", "/PEPPER/lib/i18n-en.mjs", "/PEPPER/manifest.webmanifest", "/PEPPER/assets/chili.svg", "/PEPPER/assets/chili.png", "/PEPPER/assets/jalap.svg", "/PEPPER/assets/pepper-favicon.svg"];
+const STATIC_PATHS = ["/PEPPER/", "/PEPPER/index.html", "/PEPPER/styles.css", "/PEPPER/ui.css", "/PEPPER/app.js", "/PEPPER/assets/apple-touch-icon.png", "/PEPPER/assets/favicon.ico", "/PEPPER/assets/favicon-16x16.png", "/PEPPER/assets/favicon-32x32.png", "/PEPPER/assets/android-chrome-192x192.png", "/PEPPER/assets/android-chrome-512x512.png", "/PEPPER/lib/i18n-en.mjs", "/PEPPER/manifest.webmanifest", "/PEPPER/assets/chili.svg", "/PEPPER/assets/chili.png", "/PEPPER/planner.css", "/PEPPER/lib/planner.mjs", "/PEPPER/lib/planner-core.mjs", "/PEPPER/assets/vendor/leaflet/leaflet.js", "/PEPPER/assets/vendor/leaflet/leaflet.css", "/PEPPER/assets/jalap.svg", "/PEPPER/assets/pepper-favicon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
