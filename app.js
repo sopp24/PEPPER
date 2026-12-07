@@ -1696,7 +1696,26 @@ function aiExtractJson(text){
  if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}
  return null;
 }
-async function callOpenAICompat(provider,system,prompt,schema,maxTokens,key,model){
+const AI_MODEL_PREFS={
+ groq:["llama-3.3-70b-versatile","openai/gpt-oss-120b","openai/gpt-oss-20b","meta-llama/llama-4-scout-17b-16e-instruct","qwen/qwen3-32b","llama-3.1-8b-instant"],
+ gemini:["gemini-2.5-flash","gemini-2.0-flash","gemini-flash-latest","gemini-2.5-flash-lite","gemini-2.0-flash-lite"],
+ openrouter:["meta-llama/llama-3.3-70b-instruct:free","openai/gpt-oss-120b:free","openai/gpt-oss-20b:free","google/gemma-3-27b-it:free"]
+};
+/* Si le modèle choisi n'existe pas (ou n'est pas accessible avec cette clé), on demande au fournisseur la liste de ses modèles et on prend le meilleur disponible. */
+async function aiPickAvailableModel(provider,key,tried){
+ const cfg=AI_PROVIDERS[provider];if(!cfg||!cfg.endpoint)return "";
+ try{
+  const r=await fetch(cfg.endpoint.replace(/\/chat\/completions$/,"/models"),{headers:{Authorization:"Bearer "+key},signal:AbortSignal.timeout(15000)});
+  if(!r.ok)return "";
+  const j=await r.json().catch(()=>({})),rows=Array.isArray(j)?j:(j.data||j.models||[]);
+  const ids=rows.map(m=>String(m.id||m.name||"").replace(/^models\//,"")).filter(id=>id&&!tried.includes(id)&&!/whisper|guard|tts|embed|orpheus|playai|distil|vision-preview|image|audio|moderation/i.test(id));
+  for(const pref of AI_MODEL_PREFS[provider]||[])if(ids.includes(pref))return pref;
+  if(provider==="openrouter")return ids.find(id=>/:free$/.test(id))||"";
+  return ids.find(id=>/llama|gpt-oss|gemini|qwen|mistral/i.test(id))||ids[0]||"";
+ }catch(e){return ""}
+}
+async function callOpenAICompat(provider,system,prompt,schema,maxTokens,key,model,tried){
+ tried=tried||[];tried.push(model);
  const cfg=AI_PROVIDERS[provider];
  const sys=String(system||"")+"\n\nFORMAT DE SORTIE : réponds UNIQUEMENT avec un objet JSON valide (aucun texte autour, aucun bloc de code) qui respecte ce schéma JSON :\n"+JSON.stringify(aiCompactSchema(schema))+(lang==="en"?"\nIMPORTANT: write every user-facing text (messages, summaries, labels, reasons) in English.":"");
  const body={model,messages:[{role:"system",content:sys},{role:"user",content:typeof prompt==="string"?prompt:JSON.stringify(prompt)}],temperature:.3,max_tokens:Math.min(8000,Math.max(1024,Math.ceil(Number(maxTokens)||2200)*2))};
@@ -1706,6 +1725,10 @@ async function callOpenAICompat(provider,system,prompt,schema,maxTokens,key,mode
  if(!response.ok){
   const e0=Array.isArray(payload)?payload[0]:payload;
   const detail=String(e0?.error?.message||e0?.message||"").trim().slice(0,400),suffix=detail?" "+detail:"",name=cfg.label;
+  if((response.status===404||response.status===400||response.status===403)&&/model|not exist|access/i.test(detail)&&!/api key|invalid_api_key/i.test(detail)&&tried.length<3){
+   const alt=await aiPickAvailableModel(provider,key,tried);
+   if(alt){try{localStorage.setItem("pepper-ai-model-v1:"+provider,alt)}catch(e){}return callOpenAICompat(provider,system,prompt,schema,maxTokens,key,alt,tried)}
+  }
   const message=response.status===401||response.status===403?name+" a refusé la clé API. Vérifie-la (ou crée-en une nouvelle)."+suffix:
    response.status===429?"La limite gratuite de "+name+" est atteinte pour le moment. Réessaie dans une minute, ou change de fournisseur dans les réglages."+suffix:
    response.status===404?"Le modèle « "+model+" » est introuvable chez "+name+". Change-le dans Réglages → IA."+suffix:
@@ -1904,7 +1927,7 @@ function renderJalapMode(){
  const help=$("#jalap-mode-help"),input=$("#idea-input");
  if(help)help.textContent=info.help;
  if(input)input.placeholder=info.placeholder;
- const stateNode=$("#ai-connection-state");if(stateNode)stateNode.textContent=!aiKey()?"IA à configurer (clé gratuite)":aiLabel()+" · "+info.state;
+ const poweredNode=$("#ai-powered-by");if(poweredNode)poweredNode.textContent=aiKey()?(lang==="en"?"Powered by ":"Propulsé par ")+aiLabel()+" · "+aiModelFor(aiProvider()):(lang==="en"?"AI to set up":"IA à configurer");const stateNode=$("#ai-connection-state");if(stateNode)stateNode.textContent=!aiKey()?"IA à configurer (clé gratuite)":aiLabel()+" · "+info.state;
  const travelPanel=$("#jalap-proposal"),devPanel=$("#jalap-dev-proposal");
  if(travelPanel&&(dev||jalapMode==="advice"))travelPanel.hidden=!jalapPendingProposal||!jalapPendingProposal.length;
  if(devPanel&&!dev)devPanel.hidden=true;
