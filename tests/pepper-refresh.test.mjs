@@ -13,7 +13,7 @@ const ui = read("ui.css");
 test("PEPPER garde son propre lien et déclare ses icônes iPhone", () => {
   assert.match(index, /rel="canonical" href="https:\/\/sopp24\.github\.io\/PEPPER\//);
   assert.match(index, /rel="apple-touch-icon"[^>]+https:\/\/sopp24\.github\.io\/PEPPER\/assets\/apple-touch-icon\.png/);
-  assert.match(index, /pepper-20261207/);
+  assert.match(index, /pepper-20261208/);
   assert.doesNotMatch(index, /sopp-home-float|SOPP-agents\/sopp-home-float/);
   assert.equal(manifest.start_url, "/PEPPER/");
   assert.equal(manifest.scope, "/PEPPER/");

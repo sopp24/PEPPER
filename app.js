@@ -2452,7 +2452,7 @@ function stopEarth(){if(earthRaf){cancelAnimationFrame(earthRaf);earthRaf=0}}
 window.addEventListener("resize",()=>{earth=null});
 
 /* --- panneau « Voir plus » (monte depuis le bas) --- */
-const SHEET_META={"trip-summary":["🧭","Mon voyage"],"trip-accommodation":["🏨","Hébergement"],"trip-citytransit":["🚦","Transport local"],"trip-transport":["🚆","Trajets & billets"],"assistant-panel":["🌶","JALAP · Assistant IA"],"trip-weather":["⛅","Météo à destination"],"trip-itinerary":["📍","Activités & programme"],"trip-essentials":["🎒","Les essentiels"]};
+const SHEET_META={"trip-summary":["🧭","Mon voyage"],"trip-accommodation":["🏨","Hébergement"],"trip-citytransit":["🚦","Transport local"],"trip-transport":["🚆","Trajets & billets"],"assistant-panel":["<img class=\"sheet-chili\" src=\"./assets/chili.png\" alt=\"\">","JALAP · Assistant IA"],"trip-weather":["⛅","Météo à destination"],"trip-itinerary":["📍","Activités & programme"],"trip-essentials":["🎒","Les essentiels"]};
 let sheetState=null;
 function setDockCurrent(id){$$(".mobile-dock button").forEach(b=>b.classList.toggle("is-current",!!id&&b.dataset.panel===id))}
 let hubDotsBound=false;

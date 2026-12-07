@@ -7,16 +7,16 @@
 <meta property="og:title" content="PEPPER — Travel companion"><meta property="og:description" content="Ton voyage, ses étapes et ses bonnes décisions au même endroit."><meta property="og:url" content="https://sopp24.github.io/PEPPER/">
 <link rel="canonical" href="https://sopp24.github.io/PEPPER/">
 <title>PEPPER — Travel companion</title>
-<link rel="icon" type="image/svg+xml" href="https://sopp24.github.io/PEPPER/assets/pepper-favicon.svg?v=pepper-20261207">
-<link rel="icon" type="image/png" sizes="32x32" href="https://sopp24.github.io/PEPPER/assets/favicon-32x32.png?v=pepper-20261207">
-<link rel="icon" type="image/png" sizes="16x16" href="https://sopp24.github.io/PEPPER/assets/favicon-16x16.png?v=pepper-20261207">
-<link rel="apple-touch-icon" sizes="180x180" href="https://sopp24.github.io/PEPPER/assets/apple-touch-icon.png?v=pepper-20261207">
-<link rel="shortcut icon" href="https://sopp24.github.io/PEPPER/assets/favicon.ico?v=pepper-20261207">
-<link rel="apple-touch-icon-precomposed" href="https://sopp24.github.io/PEPPER/assets/apple-touch-icon.png?v=pepper-20261207">
+<link rel="icon" type="image/svg+xml" href="https://sopp24.github.io/PEPPER/assets/pepper-favicon.svg?v=pepper-20261208">
+<link rel="icon" type="image/png" sizes="32x32" href="https://sopp24.github.io/PEPPER/assets/favicon-32x32.png?v=pepper-20261208">
+<link rel="icon" type="image/png" sizes="16x16" href="https://sopp24.github.io/PEPPER/assets/favicon-16x16.png?v=pepper-20261208">
+<link rel="apple-touch-icon" sizes="180x180" href="https://sopp24.github.io/PEPPER/assets/apple-touch-icon.png?v=pepper-20261208">
+<link rel="shortcut icon" href="https://sopp24.github.io/PEPPER/assets/favicon.ico?v=pepper-20261208">
+<link rel="apple-touch-icon-precomposed" href="https://sopp24.github.io/PEPPER/assets/apple-touch-icon.png?v=pepper-20261208">
 <meta name="apple-mobile-web-app-title" content="PEPPER">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="https://sopp24.github.io/PEPPER/manifest.webmanifest?v=pepper-20261207">
+<link rel="manifest" href="https://sopp24.github.io/PEPPER/manifest.webmanifest?v=pepper-20261208">
 <link rel="preconnect" href="https://api.maptiler.com" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"><link rel="modulepreload" href="./app.js"><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./ui.css">
 <script type="module" src="./app.js"></script>
 </head>
@@ -24,7 +24,7 @@
 <div class="ambient ambient-a" aria-hidden="true"></div><div class="ambient ambient-b" aria-hidden="true"></div>
 <div class="app-shell">
 <header class="topbar">
-<button class="topbar-back" type="button" data-action="go-home" aria-label="Mes voyages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>Voyages</span></button><a class="brand" href="./" data-action="go-home" aria-label="PEPPER, accueil"><span class="brand-mark" aria-hidden="true">🌶</span><span class="brand-copy"><strong>PEPPER</strong><small>TRAVEL COMPANION</small></span></a>
+<button class="topbar-back" type="button" data-action="go-home" aria-label="Mes voyages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>Voyages</span></button><a class="brand" href="./" data-action="go-home" aria-label="PEPPER, accueil"><span class="brand-mark" aria-hidden="true"><img src="./assets/chili.png" alt="" width="24" height="24" decoding="async"></span><span class="brand-copy"><strong>PEPPER</strong><small>TRAVEL COMPANION</small></span></a>
 <div class="topbar-center"><span class="live-dot"></span><span>Ton voyage, bien organisé</span><button type="button" id="topbar-trip" class="topbar-trip" data-action="open-summary" aria-label="Mon voyage"></button></div>
 <div class="topbar-actions"><div class="topbar-auth" id="topbar-auth" aria-label="Compte PEPPER"></div><div class="lang-menu"><button class="lang-button" type="button" data-action="toggle-lang" aria-haspopup="true" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>FR</button><div class="lang-list" hidden><button type="button" data-action="set-lang" data-lang="fr">Français <i>✓</i></button><button type="button" data-action="set-lang" data-lang="en">English <small>interface</small></button></div></div><button class="ghost-button" type="button" data-action="settings"><span>⚙</span><span>Réglages</span></button><button class="primary-button" type="button" data-action="create-trip">＋ Nouveau voyage</button></div>
 </header>
@@ -33,7 +33,7 @@
 <section id="landing" class="landing" aria-label="Accueil PEPPER">
 <div class="landing-earth" aria-hidden="true"><canvas id="earth-lights"></canvas></div>
 <div class="landing-top"><span class="landing-tag"><span class="live-dot"></span>Ton voyage, bien organisé</span><div class="landing-top-actions"><button class="ghost-button" type="button" data-action="settings"><span>⚙</span><span>Réglages</span></button><div class="lang-menu"><button class="lang-button" type="button" data-action="toggle-lang" aria-haspopup="true" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>FR</button><div class="lang-list" hidden><button type="button" data-action="set-lang" data-lang="fr">Français <i>✓</i></button><button type="button" data-action="set-lang" data-lang="en">English <small>interface</small></button></div></div></div></div>
-<div class="landing-center"><div class="landing-logo"><span class="landing-mark" aria-hidden="true">🌶</span><div><h1>PEPPER</h1><p>Pour un voyage bien piquant !</p></div></div>
+<div class="landing-center"><div class="landing-logo"><span class="landing-mark" aria-hidden="true"><img src="./assets/chili.png" alt="" width="66" height="66" decoding="async"></span><div><h1>PEPPER</h1><p>Pour un voyage bien piquant !</p></div></div>
 <div class="landing-actions"><button class="primary-button large" type="button" data-action="create-trip">＋ Nouveau voyage</button>
 <div class="trip-picker"><button class="picker-button" type="button" data-action="toggle-picker" aria-haspopup="listbox" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span id="picker-label">Sélectionne ton voyage</span></button><div id="picker-list" class="picker-list" hidden><label class="picker-search" for="picker-search"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="picker-search" type="search" placeholder="Rechercher un voyage…" autocomplete="off" aria-label="Rechercher un voyage"></label><div id="picker-results" class="picker-results" role="listbox" aria-label="Voyages disponibles"></div></div></div></div></div>
 </section>
