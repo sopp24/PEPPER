@@ -1255,15 +1255,21 @@ async function importBackup(form){
   if(strategy==="replace"){
    state.trips=incoming;state.activeTripId=incoming.some(t=>t.id===parsed.activeTripId)?parsed.activeTripId:incoming[0].id;
   }else{
-   let added=0;
+   let added=0,addedActivities=0;
+   const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
    for(const trip of incoming){
-    if(state.trips.some(existing=>existing.id===trip.id||(
-      existing.destination===trip.destination&&existing.startDate===trip.startDate&&existing.endDate===trip.endDate
-    )))continue;
+    const existing=state.trips.find(e=>e.id===trip.id||(norm(e.destination)&&norm(trip.destination)&&(norm(e.destination).includes(norm(trip.destination))||norm(trip.destination).includes(norm(e.destination)))&&(!trip.startDate||(e.startDate===trip.startDate&&e.endDate===trip.endDate))));
+    if(existing){
+     // Voyage déjà présent : on n'y ajoute que les activités qui n'y figurent pas encore (même nom = doublon).
+     const names=new Set(existing.activities.map(a=>norm(a.name)));
+     for(const a of trip.activities){if(!a||!String(a.name||"").trim()||names.has(norm(a.name)))continue;existing.activities.push({...a,id:uid()});names.add(norm(a.name));addedActivities++}
+     continue;
+    }
     state.trips.push(trip);added++;
    }
    if(!activeTrip()&&state.trips.length)state.activeTripId=state.trips[0].id;
-   if(!added){toast("Aucun nouveau voyage : ces données semblent déjà présentes.");closeModal();return}
+   if(!added&&!addedActivities){toast("Rien de nouveau : ces données semblent déjà présentes.");closeModal();return}
+   if(!added){weatherData=null;weatherError="";save();closeModal();render();toast(addedActivities+" activité(s) ajoutée(s) à ton voyage.");return}
   }
   weatherData=null;weatherError="";save();closeModal();render();
   toast(strategy==="replace"?"Sauvegarde restaurée.":" "+incoming.length+" voyage(s) analysé(s), fusion effectuée.");
