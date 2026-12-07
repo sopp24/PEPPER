@@ -61,8 +61,8 @@ test("le planificateur prépare Google Maps pour les quatre modes et Waze pour l
   assert.ok(app.includes('travelmode:mode==="driving"?"driving":mode==="walking"?"walking":"bicycling"'));
   assert.ok(app.includes('if(n==="route-planner")'));
   assert.ok(app.includes('if(fid==="route-planner-form")'));
-  assert.ok(app.includes('$(".jalap-map-pin.is-selected").forEach'));
-  assert.ok(app.includes('$(".is-map-selected").forEach'));
+  assert.ok(app.includes('$$(".jalap-map-pin.is-selected").forEach'));
+  assert.ok(app.includes('$$(".is-map-selected").forEach'));
   assert.ok(app.includes('$(".activity-row").find'));
   assert.ok(app.includes('https://routing.openstreetmap.de/routed-bike/route/v1/driving/'));
   assert.ok(app.includes('https://routing.openstreetmap.de/routed-foot/route/v1/driving/'));

@@ -513,7 +513,7 @@ function renderOfficialLegSources(leg){
  return '<div class="arrival-advice"><strong>Suivi auprès des sources officielles</strong><div class="inline-links">'+links.filter(link=>safeBookingUrl(link.url)).map(link=>'<a href="'+esc(safeBookingUrl(link.url))+'" target="_blank" rel="noopener noreferrer">'+esc(link.label)+' ↗</a>').join("")+'</div><small>Les informations sont consultées sur le site ou l’application de l’opérateur ; elles ne sont pas synchronisées dans PEPPER.</small></div>';
 }
 function renderLocalTransitSources(t){
- const inferred=suggestedLocalNetwork(t.destination),name=t.localTransitName||inferred?.name,url=t.localTransitUrl||inferred?.url,traffic=t.localTrafficUrl;
+ const inferred=suggestedLocalNetwork(t.destination),name=t.localTransitName||inferred?.name,url=safeBookingUrl(t.localTransitUrl)||inferred?.url,traffic=safeBookingUrl(t.localTrafficUrl);
  if(!name&&!url&&!traffic)return '<div class="arrival-advice"><strong>Transports en commun à destination</strong><p>Le réseau officiel de cette ville n’est pas encore référencé. Tu peux ajouter son nom et le lien de son application ou de son info trafic dans « Modifier le voyage ».</p>'+(t.localTransitRef?'<div id="destination-live-status" class="live-status"><strong>Suivi IDFM</strong><small>Préparation des prochains passages pour l’arrêt renseigné.</small></div>':"")+'</div>';
  return '<div class="arrival-advice"><strong>Réseau de transport sur place · '+esc(name||"Source officielle")+'</strong><p>'+esc(inferred?.description||"Utilise le site ou l’application officielle du réseau pour les horaires, les perturbations, les titres et les changements de service.")+'</p><div class="inline-links">'+(safeBookingUrl(url)?'<a href="'+esc(safeBookingUrl(url))+'" target="_blank" rel="noopener noreferrer">Ouvrir le site / l’application officielle ↗</a>':"")+(safeBookingUrl(traffic)?'<a href="'+esc(safeBookingUrl(traffic))+'" target="_blank" rel="noopener noreferrer">Ouvrir l’info trafic officielle ↗</a>':"")+'</div>'+(t.localTransitRef?'<div id="destination-live-status" class="live-status"><strong>Suivi IDFM</strong><small>Préparation des prochains passages pour l’arrêt renseigné.</small></div>':"")+'<small>PEPPER ouvre la source officielle ; les données temps réel du réseau ne sont disponibles que pour les sources et arrêts configurés.</small></div>';
 }
@@ -871,11 +871,11 @@ function mapPin(kind,glyph,label,itemType="",itemId=""){
  return el;
 }
 function selectMapItem(type,id,label,pin){
- $(".jalap-map-pin.is-selected").forEach(x=>{x.classList.remove("is-selected");x.setAttribute("aria-pressed","false")});
- $(".is-map-selected").forEach(x=>x.classList.remove("is-map-selected"));
+ $$(".jalap-map-pin.is-selected").forEach(x=>{x.classList.remove("is-selected");x.setAttribute("aria-pressed","false")});
+ $$(".is-map-selected").forEach(x=>x.classList.remove("is-map-selected"));
  if(pin){pin.classList.add("is-selected");pin.setAttribute("aria-pressed","true")}
  let target=null,detail="";
- if(type==="activity"){const item=activeTrip()?.activities.find(x=>x.id===id);target=$(".activity-row").find(row=>row.querySelector('[data-action="activity-detail"][data-id="'+CSS.escape(id)+'"]'))||null;if(item)detail=(item.category||"Activité")+" · "+(item.date?dateLabel(item.date):"À planifier")+" · "+(item.address||"Adresse à préciser")}
+ if(type==="activity"){const item=activeTrip()?.activities.find(x=>x.id===id);target=$$(".activity-row").find(row=>row.querySelector('[data-action="activity-detail"][data-id="'+CSS.escape(id)+'"]'))||null;if(item)detail=(item.category||"Activité")+" · "+(item.date?dateLabel(item.date):"À planifier")+" · "+(item.address||"Adresse à préciser")}
  else if(type==="stay"){target=$("#trip-accommodation");detail=activeTrip()?.accommodation?.address||"Hébergement"}
  if(target){target.classList.add("is-map-selected");target.scrollIntoView({behavior:"smooth",block:"nearest"})}
  const card=$("#map-selection-card");if(card){card.innerHTML="<strong>"+esc(label)+"</strong><span>"+esc(detail)+"</span>"+(type==="activity"?'<button type="button" data-action="activity-detail" data-id="'+esc(id)+'">Ouvrir la fiche ↗</button>':'<button type="button" data-action="edit-accommodation">Modifier</button>');card.hidden=false}
@@ -2383,7 +2383,7 @@ function renderLanding(){
 }
 
 /* --- globe nocturne (canvas, sans dépendance) --- */
-const EARTH_TEXTURE_URLS=["./assets/earth-night.jpg","https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg"];
+const EARTH_TEXTURE_URLS=["https://cdn.jsdelivr.net/npm/three-globe@2.31.0/example/img/earth-night.jpg","https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg"];
 let earth=null,earthRaf=0,earthTexture=null,earthTextureTried=false;
 function loadEarthTexture(){
  if(earthTextureTried)return;earthTextureTried=true;
@@ -2628,7 +2628,7 @@ async function setLang(next){
 
 /* ===================== Fenêtre « Transport » : trafic routier, transports en commun, alertes ===================== */
 function transitInfo(t){
- const inferred=suggestedLocalNetwork(t.destination),name=t.localTransitName||inferred?.name,url=t.localTransitUrl||inferred?.url,traffic=t.localTrafficUrl;
+ const inferred=suggestedLocalNetwork(t.destination),name=t.localTransitName||inferred?.name,url=safeBookingUrl(t.localTransitUrl)||inferred?.url,traffic=safeBookingUrl(t.localTrafficUrl);
  const q=encodeURIComponent(t.destination||""),g=t.geo;
  const road=g?"https://www.google.com/maps/@"+g.lat+","+g.lon+",12z/data=!5m1!1e1":"https://www.google.com/maps/search/?api=1&query="+q;
  const waze=g?"https://www.waze.com/live-map/directions?navigate=yes&to=ll."+g.lat+"%2C"+g.lon:"https://www.waze.com/ul?q="+q+"&navigate=yes";
