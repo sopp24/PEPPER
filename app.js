@@ -1159,7 +1159,7 @@ async function prepareRouteLinks(form){
  }catch(error){out.innerHTML='<p class="route-error">'+esc(error.message||"Calcul impossible.")+'</p>'}
 }
 function tripForm(t){
- const x=t||{},network=suggestedLocalNetwork(x.destination),body='<form id="trip-form"><input type="hidden" name="id" value="'+esc(x.id||"")+'"><div class="form-grid"><div class="field full"><label>DESTINATION</label><input name="destination" required placeholder="Ex. : Athènes, Grèce" value="'+esc(x.destination||"")+'"></div><div class="field"><label>DATE DE DÉPART</label><input type="date" name="startDate" value="'+esc(x.startDate||today())+'"></div><div class="field"><label>DATE DE RETOUR</label><input type="date" name="endDate" value="'+esc(x.endDate||"")+'"></div><div class="field"><label>VOYAGEURS</label><input type="number" min="1" max="30" name="people" value="'+esc(x.people||1)+'"></div><div class="field full"><label>RÉSEAU DE TRANSPORT OFFICIEL SUR PLACE</label><input name="localTransitName" value="'+esc(x.localTransitName||"")+'" placeholder="Ex. : OASA, TBM, TCL…"></div><div class="field full"><label>LIEN DU SITE / DE L’APPLICATION OFFICIELLE</label><input type="url" name="localTransitUrl" value="'+esc(x.localTransitUrl||network?.url||"")+'" placeholder="https://…"></div><div class="field full"><label>LIEN INFO TRAFIC OFFICIELLE (FACULTATIF)</label><input type="url" name="localTrafficUrl" value="'+esc(x.localTrafficUrl||"")+'" placeholder="https://…"></div><div class="field full"><label>RÉFÉRENCE D’ARRÊT IDFM (OPTIONNELLE)</label><input name="localTransitRef" value="'+esc(x.localTransitRef||"")+'" placeholder="MonitoringRef SIRI, ex. STIF:StopPoint:..."><span class="field-help">Uniquement pour un arrêt référencé par Île-de-France Mobilités / PRIM. Sa disponibilité temps réel dépend du périmètre publié.</span></div><div class="field full"><label>NOTES GÉNÉRALES</label><textarea name="notes">'+esc(x.notes||"")+'</textarea></div></div><div class="modal-actions">'+(t?'<button class="danger-button" type="button" data-action="delete-trip" data-id="'+esc(t.id)+'">Supprimer ce voyage</button>':"")+'<button class="secondary-button" type="button" data-action="close-modal">Annuler</button><button class="primary-button" type="submit">Enregistrer</button></div></form>';
+ const x=t||{},network=suggestedLocalNetwork(x.destination),fromFile=t?"":'<div class="trip-from-file"><button class="secondary-button" type="button" data-action="trip-from-file">⇪ Créer à partir d’un fichier JSON</button><input id="new-trip-file" type="file" accept=".json,application/json" hidden><span class="field-help">Un seul fichier voyage crée le voyage avec ses activités, son calendrier, son logement, ses trajets et ses billets.</span><p class="trip-from-file-sep">ou renseigne les informations à la main</p></div>',body=fromFile+'<form id="trip-form"><input type="hidden" name="id" value="'+esc(x.id||"")+'"><div class="form-grid"><div class="field full"><label>DESTINATION</label><input name="destination" required placeholder="Ex. : Athènes, Grèce" value="'+esc(x.destination||"")+'"></div><div class="field"><label>DATE DE DÉPART</label><input type="date" name="startDate" value="'+esc(x.startDate||today())+'"></div><div class="field"><label>DATE DE RETOUR</label><input type="date" name="endDate" value="'+esc(x.endDate||"")+'"></div><div class="field"><label>VOYAGEURS</label><input type="number" min="1" max="30" name="people" value="'+esc(x.people||1)+'"></div><div class="field full"><label>RÉSEAU DE TRANSPORT OFFICIEL SUR PLACE</label><input name="localTransitName" value="'+esc(x.localTransitName||"")+'" placeholder="Ex. : OASA, TBM, TCL…"></div><div class="field full"><label>LIEN DU SITE / DE L’APPLICATION OFFICIELLE</label><input type="url" name="localTransitUrl" value="'+esc(x.localTransitUrl||network?.url||"")+'" placeholder="https://…"></div><div class="field full"><label>LIEN INFO TRAFIC OFFICIELLE (FACULTATIF)</label><input type="url" name="localTrafficUrl" value="'+esc(x.localTrafficUrl||"")+'" placeholder="https://…"></div><div class="field full"><label>RÉFÉRENCE D’ARRÊT IDFM (OPTIONNELLE)</label><input name="localTransitRef" value="'+esc(x.localTransitRef||"")+'" placeholder="MonitoringRef SIRI, ex. STIF:StopPoint:..."><span class="field-help">Uniquement pour un arrêt référencé par Île-de-France Mobilités / PRIM. Sa disponibilité temps réel dépend du périmètre publié.</span></div><div class="field full"><label>NOTES GÉNÉRALES</label><textarea name="notes">'+esc(x.notes||"")+'</textarea></div></div><div class="modal-actions">'+(t?'<button class="danger-button" type="button" data-action="delete-trip" data-id="'+esc(t.id)+'">Supprimer ce voyage</button>':"")+'<button class="secondary-button" type="button" data-action="close-modal">Annuler</button><button class="primary-button" type="submit">Enregistrer</button></div></form>';
  openModal(t?"Modifier le voyage":"Créer un voyage","Les premières informations de ton carnet.",body);
 }
 function stayForm(){
@@ -1261,12 +1261,13 @@ async function storeIncomingTickets(rawList,counter){
  }
  return out;
 }
-async function importActivitiesFile(file){
+async function importActivitiesFile(file,opts){
  if(!file)return;if(file.size>25*1024*1024){toast("Le fichier dépasse la limite de 25 Mo.","error");return}
  let parsed;try{parsed=JSON.parse(await file.text())}catch(error){toast("Fichier JSON invalide.","error");return}
- await importTripData(parsed);
+ await importTripData(parsed,opts);
 }
-async function importTripData(parsed){
+async function importTripData(parsed,opts){
+ opts=opts||{};
  try{
   let bundle;
   if(Array.isArray(parsed))bundle={activities:parsed};
@@ -1281,11 +1282,12 @@ async function importTripData(parsed){
   const isDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||""),isTime=v=>/^\d{2}:\d{2}$/.test(v||""),toMin=v=>Number(v.slice(0,2))*60+Number(v.slice(3));
   const same=(x,y)=>{const p=norm(x),q=norm(y);return !!p&&!!q&&(p.includes(q)||q.includes(p))};
   const dest=str(bundle.trip?.destination,120).trim();
-  let trip=activeTrip(),created=false;
-  if(dest&&!(trip&&same(trip.destination,dest)))trip=state.trips.find(e=>same(e.destination,dest))||null;
+  let trip=opts.newTrip?null:activeTrip(),created=false;
+  if(!opts.newTrip&&dest&&!(trip&&same(trip.destination,dest)))trip=state.trips.find(e=>same(e.destination,dest))||null;
   if(!trip){
-   if(!dest){toast("Ouvre d’abord un voyage.","error");return}
+   if(!dest){toast(opts.newTrip?"Ce fichier ne précise pas la destination (trip.destination) : impossible de créer le voyage.":"Ouvre d’abord un voyage.","error");return}
    trip={id:uid(),destination:dest,startDate:isDate(bundle.trip.startDate)?bundle.trip.startDate:"",endDate:isDate(bundle.trip.endDate)?bundle.trip.endDate:"",people:Math.max(1,Number(bundle.trip.people)||1),activities:[],transport:[],expenses:[],checklist:[],accommodation:null,createdAt:new Date().toISOString()};
+   for(const k of ["localTransitName","localTransitUrl","localTrafficUrl","localTransitRef","notes"]){const v=bundle.trip[k];if(typeof v==="string"&&v.trim())trip[k]=k.endsWith("Url")?safeBookingUrl(v):str(v,2000)}
    state.trips.push(trip);state.activeTripId=trip.id;showHome=false;created=true;
   }
   trip.activities=trip.activities||[];trip.transport=trip.transport||[];
@@ -2246,7 +2248,7 @@ function onAction(event){
  if(n==="open-sheet"){openSheet(el.dataset.panel);return}if(n==="close-sheet"){if(event.target===el||el.matches("button"))closeSheet();return}
  if(n==="ai-setup"){aiSetupModal();return}if(n==="ai-provider"){aiSetupModal(el.dataset.provider);return}if(n==="ai-test"){aiSetupTest();return}if(n==="ai-remove-key"){aiSetupRemove(el.dataset.provider);return}if(n==="ai-toggle-key"){const i=$("#ai-key-input");if(i){i.type=i.type==="password"?"text":"password";el.textContent=i.type==="password"?"Afficher":"Masquer"}return}
  if(n==="settings"){settingsModal();return}if(n==="import-json"){importModal();return}if(n==="export-trip-file"){exportTripFile();return}if(n==="import-activities"){$("#activities-file")?.click();return}if(n==="open-ticket"){openTicket(id,el.dataset.ticket,el);return}
- if(n==="create-trip"){tripForm(null);return}if(n==="edit-trip"){tripForm(activeTrip());return}
+ if(n==="create-trip"){tripForm(null);return}if(n==="trip-from-file"){$("#new-trip-file")?.click();return}if(n==="edit-trip"){tripForm(activeTrip());return}
  if(n==="edit-accommodation"){stayForm();return}if(n==="add-transport"){transportForm(null);return}
  if(n==="edit-transport"){transportForm(activeTrip().transport.find(x=>x.id===id));return}if(n==="delete-transport"){if(confirm("Supprimer ce trajet ?"))deleteTransport(id);return}
  if(n==="add-activity"){activityForm();return}if(n==="edit-activity"){const activity=activeTrip()?.activities.find(x=>x.id===id);if(activity)activityForm(activity);return}
@@ -2257,7 +2259,7 @@ function onAction(event){
 document.addEventListener("click",onAction);
 document.addEventListener("change",e=>{
  if(e.target.name==="aiProvider"){const box=$("#ai-provider-box");if(box)box.dataset.provider=e.target.value}
- if(e.target.id==="activities-file"){const f=e.target.files?.[0];e.target.value="";importActivitiesFile(f);return}
+ if(e.target.id==="new-trip-file"){const f=e.target.files?.[0];e.target.value="";importActivitiesFile(f,{newTrip:true});return}if(e.target.id==="activities-file"){const f=e.target.files?.[0];e.target.value="";importActivitiesFile(f);return}
  if(e.target.id==="trip-switcher"){state.activeTripId=e.target.value;weatherData=null;weatherError="";save();render()}
  if(e.target.matches('[data-action="toggle-activity"]'))markActivity(e);
 });

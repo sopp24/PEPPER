@@ -174,3 +174,8 @@ test("un seul fichier voyage (activités + calendrier + hôtel + trajets + bille
   for (const action of ["import-activities", "export-trip-file"]) assert.ok(ui.includes('data-action="' + action + '"'), action);
   assert.match(index, /↑ Fichier voyage/);
 });
+
+test("« Nouveau voyage » permet de créer un voyage depuis un fichier JSON", () => {
+  const app = read("app.js");
+  for (const s of ['data-action="trip-from-file"', 'id="new-trip-file"', 'n==="trip-from-file"', 'e.target.id==="new-trip-file"', "importActivitiesFile(f,{newTrip:true})", "opts.newTrip?null:activeTrip()"]) assert.ok(app.includes(s), s);
+});
