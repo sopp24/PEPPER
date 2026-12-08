@@ -1,4 +1,4 @@
-# PEPPER — compagnon de voyage
+# PEPPER — acolyte de voyage
 
 PEPPER est une application de voyage statique publiée par GitHub Pages. La carte est l'élément central, le programme est traité comme une liste de tâches et les autres informations sont organisées en cartes adaptatives. Les données sont d'abord enregistrées dans le navigateur (IndexedDB).
 
