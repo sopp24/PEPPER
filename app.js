@@ -663,7 +663,7 @@ function renderTransport(t){
   const officialSources=renderOfficialLegSources(leg);
   const advice='<div class="arrival-advice"><strong>'+esc(info.advice.title)+'</strong>'+esc(when+roadEta+info.advice.detail)+'<br><small>'+(info.custom?"Marge personnalisée": "Repère transporteur")+(info.advice.source?" · "+esc(info.advice.source):"")+'</small>'+(safeBookingUrl(info.advice.url)?'<br><a href="'+esc(safeBookingUrl(info.advice.url))+'" target="_blank" rel="noopener noreferrer">Consigne officielle ↗</a>':"")+'</div>';
   const pauses=leg.mode==="car"&&Number(leg.drivingDurationMinutes)>120?'<div class="transport-warning">Trajet long : prévois une pause au moins toutes les 2 heures et dès les premiers signes de fatigue. '+(leg.plannedStops?"Pauses planifiées : "+esc(leg.plannedStops)+".":"")+'</div>':"";
-  return '<article class="transport-card"><div class="transport-card-head"><div class="transport-mode"><span class="transport-mode-icon">'+(icons[leg.mode]||"↗")+'</span><span><strong>'+esc(directionName[leg.direction]||"Trajet")+' · '+esc(modeName[leg.mode]||"Transport")+'</strong><small>'+esc(leg.operator||"Transporteur à préciser")+(leg.service?" · "+esc(leg.service):"")+(leg.number?" · "+esc(leg.number):"")+'</small></span></div><span class="status-pill">À vérifier</span></div><div class="transport-route"><div class="transport-stop"><strong>'+esc(leg.origin||"Départ")+'</strong><small>'+esc(leg.departureDate?dateLabel(leg.departureDate):"Date à préciser")+' · '+esc(leg.departureTime||"—")+'</small></div><span class="transport-line">→</span><div class="transport-stop"><strong>'+esc(leg.destination||"Arrivée")+'</strong><small>'+esc(leg.arrivalDate?dateLabel(leg.arrivalDate):"Date à préciser")+' · '+esc(leg.arrivalTime||"—")+'</small></div></div><div class="transport-facts">'+facts.map(f=>'<div class="transport-fact"><small>'+esc(f[0])+'</small><strong>'+esc(f[1])+'</strong></div>').join("")+'</div>'+advice+officialSources+liveStatusSlot(leg)+pauses+(leg.notes?'<div class="stay-notes">'+esc(leg.notes)+'</div>':"")+'<div class="inline-links">'+(safeBookingUrl(leg.ticketUrl)?'<a href="'+esc(safeBookingUrl(leg.ticketUrl))+'" target="_blank" rel="noopener noreferrer">Ouvrir le billet / transporteur ↗</a>':"")+'<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((leg.origin||"")+" "+(leg.destination||""))+'" target="_blank" rel="noopener noreferrer">Voir le trajet ↗</a></div><div class="transport-actions"><button type="button" data-action="edit-transport" data-id="'+esc(leg.id)+'">Modifier</button><button type="button" data-action="delete-transport" data-id="'+esc(leg.id)+'">Supprimer</button></div></article>';
+  return '<article class="transport-card"><div class="transport-card-head"><div class="transport-mode"><span class="transport-mode-icon">'+(icons[leg.mode]||"↗")+'</span><span><strong>'+esc(directionName[leg.direction]||"Trajet")+' · '+esc(modeName[leg.mode]||"Transport")+'</strong><small>'+esc(leg.operator||"Transporteur à préciser")+(leg.service?" · "+esc(leg.service):"")+(leg.number?" · "+esc(leg.number):"")+'</small></span></div><span class="status-pill">À vérifier</span></div><div class="transport-route"><div class="transport-stop"><strong>'+esc(leg.origin||"Départ")+'</strong><small>'+esc(leg.departureDate?dateLabel(leg.departureDate):"Date à préciser")+' · '+esc(leg.departureTime||"—")+'</small></div><span class="transport-line">→</span><div class="transport-stop"><strong>'+esc(leg.destination||"Arrivée")+'</strong><small>'+esc(leg.arrivalDate?dateLabel(leg.arrivalDate):"Date à préciser")+' · '+esc(leg.arrivalTime||"—")+'</small></div></div><div class="transport-facts">'+facts.map(f=>'<div class="transport-fact"><small>'+esc(f[0])+'</small><strong>'+esc(f[1])+'</strong></div>').join("")+'</div>'+advice+officialSources+liveStatusSlot(leg)+pauses+(leg.notes?'<div class="stay-notes">'+esc(leg.notes)+'</div>':"")+((leg.tickets||[]).length?'<div class="ticket-list">'+leg.tickets.map(k=>'<button type="button" class="ticket-link" data-action="open-ticket" data-id="'+esc(leg.id)+'" data-ticket="'+esc(k.id)+'">🎟 '+esc(k.label||k.name)+' <i>Ouvrir ↗</i></button>').join("")+'</div>':"")+'<div class="inline-links">'+(safeBookingUrl(leg.ticketUrl)?'<a href="'+esc(safeBookingUrl(leg.ticketUrl))+'" target="_blank" rel="noopener noreferrer">Ouvrir le billet / transporteur ↗</a>':"")+'<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((leg.origin||"")+" "+(leg.destination||""))+'" target="_blank" rel="noopener noreferrer">Voir le trajet ↗</a></div><div class="transport-actions"><button type="button" data-action="edit-transport" data-id="'+esc(leg.id)+'">Modifier</button><button type="button" data-action="delete-transport" data-id="'+esc(leg.id)+'">Supprimer</button></div></article>';
  }).join("")+'</div>';
  startLiveRefresh(t);
  const warnings=getWarnings(t);if(warnings.length)node.innerHTML+='<div class="transport-warnings">'+warnings.map(w=>'<div class="transport-warning">⚠ '+esc(w)+'</div>').join("")+'</div>';
@@ -1237,56 +1237,124 @@ function base64ToBlob(data,type){
  return new Blob([bytes],{type});
 }
 async function openTicket(activityId,ticketId,el){
- const activity=activeTrip()?.activities.find(x=>x.id===activityId),meta=activity?.tickets?.find(x=>x.id===ticketId);if(!meta)return;
+ const trip0=activeTrip(),activity=[...(trip0?.activities||[]),...(trip0?.transport||[])].find(x=>x.id===activityId),meta=activity?.tickets?.find(x=>x.id===ticketId);if(!meta)return;
  let rec=null;try{rec=await getTicketFile(ticketId)}catch(error){}
- if(!rec||!rec.blob){toast("Ce billet n’est pas sur cet appareil : réimporte le fichier JSON ici (Activités → Importer).","error");return}
+ if(!rec||!rec.blob){toast("Ce billet n’est pas sur cet appareil : réimporte ton fichier voyage ici (Calendrier → Importer un fichier voyage).","error");return}
  const url=URL.createObjectURL(rec.blob);setTimeout(()=>URL.revokeObjectURL(url),10*60*1000);
  if(window.open(url,"_blank"))return;
  // Fenêtre bloquée par le navigateur : on la remplace par un vrai lien à toucher.
  const a=document.createElement("a");a.className=el.className;a.href=url;a.target="_blank";a.rel="noopener";a.textContent="Toucher pour ouvrir "+(meta.label||meta.name)+" ↗";el.replaceWith(a);
 }
+/* ===== Fichier voyage unique : logement + trajets + activités (= calendrier) + billets, en un seul JSON ===== */
+const TRIP_FILE_FORMAT="pepper-trip-file";
+function blobToBase64(blob){
+ return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).replace(/^data:[^,]*,/,""));r.onerror=()=>reject(r.error||new Error("Lecture du billet impossible"));r.readAsDataURL(blob)});
+}
+async function storeIncomingTickets(rawList,counter){
+ const str=(v,n)=>String(v==null?"":v).slice(0,n),out=[];
+ for(const k of (Array.isArray(rawList)?rawList.slice(0,10):[])){
+  if(!k||typeof k.data!=="string"||!TICKET_TYPES.includes(k.type))continue;
+  const blob=base64ToBlob(k.data,k.type),id=uid();
+  if(blob.size>TICKET_MAX)throw new Error("Un billet dépasse 8 Mo.");
+  await putTicketFile(id,blob,{name:str(k.name||"billet",120),type:k.type});
+  out.push({id,name:str(k.name||"billet",120),label:str(k.label||k.name||"Billet",120),type:k.type,size:blob.size});counter.files++;
+ }
+ return out;
+}
 async function importActivitiesFile(file){
- const trip=activeTrip();if(!trip){toast("Ouvre d’abord un voyage.","error");return}
  if(!file)return;if(file.size>25*1024*1024){toast("Le fichier dépasse la limite de 25 Mo.","error");return}
+ let parsed;try{parsed=JSON.parse(await file.text())}catch(error){toast("Fichier JSON invalide.","error");return}
+ await importTripData(parsed);
+}
+async function importTripData(parsed){
  try{
-  const parsed=JSON.parse(await file.text());
-  const list=Array.isArray(parsed)?parsed:Array.isArray(parsed?.activities)?parsed.activities:Array.isArray(parsed?.trips)?parsed.trips.flatMap(x=>Array.isArray(x?.activities)?x.activities:[]):[];
-  if(!list.length)throw new Error("Ce fichier ne contient aucune activité.");
-  const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(),num=v=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))?null:Number(v),str=(v,n)=>String(v==null?"":v).slice(0,n);
+  let bundle;
+  if(Array.isArray(parsed))bundle={activities:parsed};
+  else if(parsed&&parsed.format===TRIP_FILE_FORMAT)bundle={trip:parsed.trip||{},accommodation:parsed.accommodation,transport:parsed.transport,activities:parsed.activities};
+  else if(parsed&&Array.isArray(parsed.trips)&&parsed.trips.length){const f=parsed.trips[0]||{};bundle={trip:f,accommodation:f.accommodation,transport:f.transport,activities:parsed.trips.flatMap(x=>Array.isArray(x?.activities)?x.activities:[])}}
+  else if(parsed&&typeof parsed==="object")bundle={trip:parsed.destination?parsed:{},accommodation:parsed.accommodation,transport:parsed.transport,activities:parsed.activities};
+  else throw new Error("Ce fichier n’est pas un fichier voyage PEPPER.");
+  const list=Array.isArray(bundle.activities)?bundle.activities:[],legs=Array.isArray(bundle.transport)?bundle.transport:[];
+  const stayIn=bundle.accommodation&&typeof bundle.accommodation==="object"&&String(bundle.accommodation.name||"").trim()?bundle.accommodation:null;
+  if(!list.length&&!legs.length&&!stayIn)throw new Error("Ce fichier ne contient ni activité, ni trajet, ni logement.");
+  const norm=v=>String(v||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim(),num=v=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))?null:Number(v),str=(v,n)=>String(v==null?"":v).slice(0,n);
+  const isDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||""),isTime=v=>/^\d{2}:\d{2}$/.test(v||""),toMin=v=>Number(v.slice(0,2))*60+Number(v.slice(3));
+  const same=(x,y)=>{const p=norm(x),q=norm(y);return !!p&&!!q&&(p.includes(q)||q.includes(p))};
+  const dest=str(bundle.trip?.destination,120).trim();
+  let trip=activeTrip(),created=false;
+  if(dest&&!(trip&&same(trip.destination,dest)))trip=state.trips.find(e=>same(e.destination,dest))||null;
+  if(!trip){
+   if(!dest){toast("Ouvre d’abord un voyage.","error");return}
+   trip={id:uid(),destination:dest,startDate:isDate(bundle.trip.startDate)?bundle.trip.startDate:"",endDate:isDate(bundle.trip.endDate)?bundle.trip.endDate:"",people:Math.max(1,Number(bundle.trip.people)||1),activities:[],transport:[],expenses:[],checklist:[],accommodation:null,createdAt:new Date().toISOString()};
+   state.trips.push(trip);state.activeTripId=trip.id;showHome=false;created=true;
+  }
+  trip.activities=trip.activities||[];trip.transport=trip.transport||[];
+  if(!created){if(!trip.startDate&&isDate(bundle.trip?.startDate))trip.startDate=bundle.trip.startDate;if(!trip.endDate&&isDate(bundle.trip?.endDate))trip.endDate=bundle.trip.endDate}
   const CATS=["Culture","Architecture","Nature","Restaurant","Sortie","Shopping","Transport","Autre"],BOOK=["unknown","to_book","booked","not_required"];
-  let added=0,replaced=0,skipped=0,files=0;
+  const counter={files:0};let added=0,replaced=0,skipped=0,legsAdded=0,stayDone=0;
+  /* Hébergement : repris seulement si le voyage n'en a pas ; sinon on complète uniquement les champs encore vides. */
+  if(stayIn){
+   const keep=["name","type","status","address","checkInDate","checkInTime","checkOutDate","checkOutTime","contact","phone","parking","breakfast","amenities","access","notes","bookingUrl","bookingCode"],clean={};
+   for(const k of keep)clean[k]=k.endsWith("Url")?safeBookingUrl(stayIn[k]):str(stayIn[k],600);
+   if(!String(trip.accommodation?.name||"").trim()){trip.accommodation={...clean,id:uid()};stayDone++}
+   else if(norm(trip.accommodation.name)===norm(clean.name)){for(const k of keep)if(!String(trip.accommodation[k]||"").trim()&&clean[k]){trip.accommodation[k]=clean[k];stayDone++}}
+  }
+  /* Trajets (aller, retour…) avec leurs billets. */
+  for(const raw of legs){
+   if(!raw||typeof raw!=="object")continue;
+   const leg={id:uid(),direction:["outbound","return","connection","other"].includes(raw.direction)?raw.direction:"outbound",mode:["train","plane","car","bus","ferry"].includes(raw.mode)?raw.mode:"train",
+    operator:str(raw.operator,120),service:str(raw.service,120),number:str(raw.number,60),origin:str(raw.origin,160),destination:str(raw.destination,160),
+    departureDate:isDate(raw.departureDate)?raw.departureDate:"",departureTime:isTime(raw.departureTime)?raw.departureTime:"",arrivalDate:isDate(raw.arrivalDate)?raw.arrivalDate:"",arrivalTime:isTime(raw.arrivalTime)?raw.arrivalTime:"",
+    platform:str(raw.platform,80),baggage:str(raw.baggage,160),routeType:str(raw.routeType,40),arrivalBufferMinutes:num(raw.arrivalBufferMinutes),drivingDurationMinutes:num(raw.drivingDurationMinutes),
+    plannedStops:str(raw.plannedStops,300),boardingDeadline:str(raw.boardingDeadline,80),ticketUrl:safeBookingUrl(raw.ticketUrl),trafficUrl:safeBookingUrl(raw.trafficUrl),bookingRef:str(raw.bookingRef,80),notes:str(raw.notes,1500)};
+   const key=[leg.direction,leg.mode,leg.departureDate,leg.departureTime,norm(leg.origin),norm(leg.destination)].join("|");
+   if(trip.transport.some(x=>[x.direction,x.mode,x.departureDate,x.departureTime,norm(x.origin),norm(x.destination)].join("|")===key||(leg.departureDate&&x.direction===leg.direction&&x.mode===leg.mode&&x.departureDate===leg.departureDate))){continue}
+   const tickets=await storeIncomingTickets(raw.tickets,counter);if(tickets.length)leg.tickets=tickets;
+   trip.transport.push(leg);legsAdded++;
+  }
+  /* Activités = calendrier : mêmes données (date, heures de début/fin, lieu, GPS, couleur). */
   for(const raw of list){
    if(!raw||typeof raw!=="object"||!String(raw.name||"").trim())continue;
    const name=str(raw.name,160).trim(),replaces=new Set((Array.isArray(raw.replaces)?raw.replaces:[]).map(norm)),key=str(raw.importKey,60),old=trip.activities.filter(a=>replaces.has(norm(a.name))&&!(key&&a.importKey===key));
    if(!old.length&&trip.activities.some(a=>norm(a.name)===norm(name))){skipped++;continue}
-   const tickets=[];
-   for(const k of (Array.isArray(raw.tickets)?raw.tickets.slice(0,10):[])){
-    if(!k||typeof k.data!=="string"||!TICKET_TYPES.includes(k.type))continue;
-    const blob=base64ToBlob(k.data,k.type),id=uid();
-    if(blob.size>TICKET_MAX)throw new Error("Un billet dépasse 8 Mo.");
-    await putTicketFile(id,blob,{name:str(k.name||"billet",120),type:k.type});
-    tickets.push({id,name:str(k.name||"billet",120),label:str(k.label||k.name||"Billet",120),type:k.type,size:blob.size});files++;
-   }
-   const bookingStatus=BOOK.includes(raw.bookingStatus)?raw.bookingStatus:"unknown",g=raw.geo,a={
-    id:uid(),name,category:CATS.includes(raw.category)?raw.category:"Autre",
-    date:/^\d{4}-\d{2}-\d{2}$/.test(raw.date||"")?raw.date:"",startTime:/^\d{2}:\d{2}$/.test(raw.startTime||"")?raw.startTime:"",
-    duration:num(raw.duration),address:str(raw.address,300),description:str(raw.description,3000),price:num(raw.price),
+   const tickets=await storeIncomingTickets(raw.tickets,counter);
+   const bookingStatus=BOOK.includes(raw.bookingStatus)?raw.bookingStatus:"unknown",g=raw.geo,date=isDate(raw.date)?raw.date:"",start=date&&isTime(raw.startTime)?raw.startTime:"",end=start&&isTime(raw.endTime)&&toMin(raw.endTime)>toMin(start)?raw.endTime:"";
+   const a={
+    id:uid(),name,category:CATS.includes(raw.category)?raw.category:"Autre",date,startTime:start,endTime:end,
+    duration:end?toMin(end)-toMin(start):num(raw.duration),address:str(raw.address,300),description:str(raw.description,3000),price:num(raw.price),
     bookingStatus,bookingRequired:bookingStatus==="to_book"||bookingStatus==="booked",priority:["must","medium","low"].includes(raw.priority)?raw.priority:"medium",
     bookingUrl:safeBookingUrl(raw.bookingUrl),highlights:(Array.isArray(raw.highlights)?raw.highlights:[]).slice(0,12).map(x=>str(x,200)).filter(Boolean),
-    done:false,status:"À organiser",createdAt:new Date().toISOString()
+    done:raw.done===true,status:"À organiser",createdAt:new Date().toISOString()
    };
-   if(g&&Number.isFinite(Number(g.lat))&&Number.isFinite(Number(g.lon)))a.geo={lat:Number(g.lat),lon:Number(g.lon),label:str(g.label,160)};
+   if(/^#[0-9a-f]{6}$/i.test(raw.color||""))a.color=raw.color.toLowerCase();
+   if(g&&Number.isFinite(Number(g.lat))&&Number.isFinite(Number(g.lon)))a.geo={lat:Number(g.lat),lon:Number(g.lon),label:str(g.label,160),...(g.manual?{manual:true}:{})};
    if(tickets.length)a.tickets=tickets;
    if(key)a.importKey=key;
    if(old.length){const oldIds=old.flatMap(x=>(x.tickets||[]).map(y=>y.id));trip.activities=trip.activities.filter(x=>!old.includes(x));if(oldIds.length)deleteTicketFiles(oldIds);replaced++}else added++;
    trip.activities.push(a);
   }
-  if(!added&&!replaced){toast("Rien de nouveau : ces activités sont déjà dans le voyage.");return}
-  save();render();
-  toast((added?added+" activité(s) ajoutée(s)":"")+(added&&replaced?", ":"")+(replaced?replaced+" mise(s) à jour":"")+(files?" · "+files+" billet(s) enregistré(s) sur cet appareil":"")+".");
+  if(!created&&!added&&!replaced&&!legsAdded&&!stayDone){toast("Rien de nouveau : ces données sont déjà dans le voyage.");return}
+  weatherData=null;weatherError="";save();closeModal();render();
+  const parts=[];if(created)parts.push("voyage « "+trip.destination+" » créé");if(stayDone)parts.push("logement");if(legsAdded)parts.push(legsAdded+" trajet(s)");if(added)parts.push(added+" activité(s)");if(replaced)parts.push(replaced+" activité(s) mise(s) à jour");if(counter.files)parts.push(counter.files+" billet(s) enregistré(s) sur cet appareil");
+  toast("Importé dans « "+(trip.destination||"ton voyage")+" » : "+parts.join(", ")+".");
+  if(trip.accommodation?.name&&!trip.accommodation.geo)geocodeStay();
  }catch(error){toast(error.message||"Fichier JSON invalide.","error")}
 }
-function deleteTransport(id){const t=activeTrip();t.transport=t.transport.filter(a=>a.id!==id);save();render();toast("Trajet supprimé.")}
+/* Export : UN seul fichier avec tout le voyage, billets compris (pour changer d'appareil ou le garder au même endroit). */
+async function exportTripFile(){
+ const t=activeTrip();if(!t){toast("Ouvre d’abord un voyage.","error");return}
+ let missing=0,embedded=0;
+ const embed=async list=>{const out=[];for(const k of (list||[])){let rec=null;try{rec=await getTicketFile(k.id)}catch(e){}if(!rec||!rec.blob){missing++;continue}out.push({name:k.name,label:k.label,type:k.type,data:await blobToBase64(rec.blob)});embedded++}return out};
+ try{
+  const strip=(o,drop)=>{const c={};for(const k of Object.keys(o||{})){if(!drop.includes(k))c[k]=o[k]}return c};
+  const activities=[];for(const a of (t.activities||[])){const c=strip(a,["id","tickets","createdAt","status","completedAt"]);const k=await embed(a.tickets);if(k.length)c.tickets=k;activities.push(c)}
+  const transport=[];for(const l of (t.transport||[])){const c=strip(l,["id","tickets"]);const k=await embed(l.tickets);if(k.length)c.tickets=k;transport.push(c)}
+  const file={format:TRIP_FILE_FORMAT,version:1,exportedAt:new Date().toISOString(),trip:{destination:t.destination,startDate:t.startDate||"",endDate:t.endDate||"",people:t.people||1},accommodation:t.accommodation?strip(t.accommodation,["id"]):null,transport,activities};
+  download(JSON.stringify(file,null,1),"pepper-dossier-"+slug(t.destination)+"-"+today()+".json","application/json");
+  toast("Dossier exporté ("+activities.length+" activité(s), "+transport.length+" trajet(s)"+(embedded?", "+embedded+" billet(s)":"")+"). Il contient tes billets : ne le publie pas."+(missing?" "+missing+" billet(s) absent(s) de cet appareil n’ont pas pu être inclus.":""));
+ }catch(error){toast("Export impossible : "+(error.message||"erreur"),"error")}
+}
+function deleteTransport(id){const t=activeTrip(),gone=t.transport.find(a=>a.id===id);t.transport=t.transport.filter(a=>a.id!==id);if(gone?.tickets?.length)deleteTicketFiles(gone.tickets.map(x=>x.id));save();render();toast("Trajet supprimé.")}
 function deleteTrip(id,confirmed=false){
  const t=state.trips.find(x=>x.id===id);if(!t)return;
  if(!confirmed){
@@ -1313,6 +1381,7 @@ async function importBackup(form){
  if(file.size>10*1024*1024){toast("Le fichier dépasse la limite de 10 Mo.","error");return}
  try{
   const parsed=JSON.parse(await file.text());
+  if(parsed&&parsed.format===TRIP_FILE_FORMAT){await importTripData(parsed);return}
   let incoming=Array.isArray(parsed.trips)?parsed.trips:(parsed.trip?[parsed.trip]:(parsed.destination?[parsed]:[]));
   if(!incoming.length||incoming.some(t=>!t||typeof t!=="object"||!String(t.destination||"").trim()))throw new Error("Ce fichier ne contient pas de voyage PEPPER valide.");
   incoming=incoming.map(t=>{
@@ -2176,7 +2245,7 @@ function onAction(event){
  if(n==="toggle-lang"){toggleLang(el);return}if(n==="toggle-picker"){togglePicker(el);return}if(n==="pick-trip"){state.activeTripId=id;showHome=false;weatherData=null;save({skipRemote:true,skipTouch:true});render();window.scrollTo({top:0});return}
  if(n==="open-sheet"){openSheet(el.dataset.panel);return}if(n==="close-sheet"){if(event.target===el||el.matches("button"))closeSheet();return}
  if(n==="ai-setup"){aiSetupModal();return}if(n==="ai-provider"){aiSetupModal(el.dataset.provider);return}if(n==="ai-test"){aiSetupTest();return}if(n==="ai-remove-key"){aiSetupRemove(el.dataset.provider);return}if(n==="ai-toggle-key"){const i=$("#ai-key-input");if(i){i.type=i.type==="password"?"text":"password";el.textContent=i.type==="password"?"Afficher":"Masquer"}return}
- if(n==="settings"){settingsModal();return}if(n==="import-json"){importModal();return}if(n==="import-activities"){$("#activities-file")?.click();return}if(n==="open-ticket"){openTicket(id,el.dataset.ticket,el);return}
+ if(n==="settings"){settingsModal();return}if(n==="import-json"){importModal();return}if(n==="export-trip-file"){exportTripFile();return}if(n==="import-activities"){$("#activities-file")?.click();return}if(n==="open-ticket"){openTicket(id,el.dataset.ticket,el);return}
  if(n==="create-trip"){tripForm(null);return}if(n==="edit-trip"){tripForm(activeTrip());return}
  if(n==="edit-accommodation"){stayForm();return}if(n==="add-transport"){transportForm(null);return}
  if(n==="edit-transport"){transportForm(activeTrip().transport.find(x=>x.id===id));return}if(n==="delete-transport"){if(confirm("Supprimer ce trajet ?"))deleteTransport(id);return}

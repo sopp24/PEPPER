@@ -260,3 +260,6 @@ body.pl-open{overflow:hidden}
 .pl-nc-travel b{color:#8be8b0}
 .pl-nc-travel b.is-late{color:#ff8f84}
 @media(max-width:380px){.pl-nc-row .pl-live,.pl-nc-row .pl-next-label{min-width:0}}
+
+.pl-tools-grid .pl-tool-main{border-color:rgba(242,166,111,.55);background:rgba(242,166,111,.1);font-weight:700}
+.pl-tools-hint{margin:0;font-size:12px;line-height:1.45;color:var(--pl-mute)}

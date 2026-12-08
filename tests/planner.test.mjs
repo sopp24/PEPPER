@@ -165,3 +165,12 @@ test("Leaflet est servi localement (hors ligne) et listé dans le service worker
     assert.ok(readFileSync(new URL("../" + f, import.meta.url)).length > 100, f);
   }
 });
+
+test("un seul fichier voyage (activités + calendrier + hôtel + trajets + billets) à l'import et à l'export", () => {
+  const app = read("app.js"), ui = read("lib/planner.mjs"), index = read("index.html");
+  assert.ok(app.includes('TRIP_FILE_FORMAT = "pepper-trip-file"') || app.includes('TRIP_FILE_FORMAT="pepper-trip-file"'));
+  for (const sym of ["importTripData", "exportTripFile", "storeIncomingTickets", 'n==="export-trip-file"']) assert.ok(app.includes(sym), sym);
+  assert.ok(app.includes("parsed.format===TRIP_FILE_FORMAT"));
+  for (const action of ["import-activities", "export-trip-file"]) assert.ok(ui.includes('data-action="' + action + '"'), action);
+  assert.match(index, /↑ Fichier voyage/);
+});
