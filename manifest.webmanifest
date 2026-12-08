@@ -1,8 +1,8 @@
 {
   "id": "/PEPPER/",
-  "name": "PEPPER — Travel Companion",
+  "name": "PEPPER — Travel Ally",
   "short_name": "PEPPER",
-  "description": "Compagnon de voyage avant, pendant et après le séjour : itinéraire, réservations, transports et carte interactive.",
+  "description": "Acolyte de voyage avant, pendant et après le séjour : itinéraire, réservations, transports et carte interactive.",
   "lang": "fr-FR",
   "start_url": "/PEPPER/",
   "scope": "/PEPPER/",
